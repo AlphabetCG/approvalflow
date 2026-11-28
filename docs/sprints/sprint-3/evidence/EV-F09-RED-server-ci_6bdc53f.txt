@@ -1,0 +1,28 @@
+CI run 46167601316 (ci-docker.yml, workflow_dispatch) on 6bdc53f, feature/52-summary
+https://github.com/AlphabetCG/approvalflow/actions/runs/46167601316
+
+ ❯  integration  tests/summary.int.test.ts (8 tests | 8 failed) 369ms
+ FAIL   integration  tests/summary.int.test.ts > GET /api/reviews/summary (F-09) > counts my decisions by outcome and sums the approved amounts
+AssertionError: expected 404 to be 200 // Object.is equality
+ FAIL   integration  tests/summary.int.test.ts > GET /api/reviews/summary (F-09) > counts only my own decisions and ignores other parameters
+AssertionError: expected 404 to be 200 // Object.is equality
+ FAIL   integration  tests/summary.int.test.ts > GET /api/reviews/summary (F-09) > limits the summary to decisions inside inclusive Bangkok days
+AssertionError: expected { error: 'NOT_FOUND', …(1) } to deeply equal { from: '2026-11-10', …(6) }
+ FAIL   integration  tests/summary.int.test.ts > GET /api/reviews/summary (F-09) > answers 400 for ?from=2026-02-30
+ FAIL   integration  tests/summary.int.test.ts > GET /api/reviews/summary (F-09) > answers 400 for ?from=2026-11-21&to=2026-11-20
+ FAIL   integration  tests/summary.int.test.ts > GET /api/reviews/summary (F-09) > answers 400 for ?to=2026-11-01&to=2026-11-02
+AssertionError: expected 404 to be 400 // Object.is equality
+ FAIL   integration  tests/summary.int.test.ts > GET /api/reviews/summary (F-09) > needs a session and the REVIEWER role
+AssertionError: expected 404 to be 401 // Object.is equality
+ FAIL   integration  tests/summary.int.test.ts > GET /api/reviews/summary (F-09) > answers zeros when I have no decisions
+AssertionError: expected 404 to be 200 // Object.is equality
+ Test Files  1 failed | 15 passed (16)
+      Tests  8 failed | 217 passed (225)
+##[error]AssertionError: expected 404 to be 200 // Object.is equality
+##[error]AssertionError: expected 404 to be 200 // Object.is equality
+##[error]AssertionError: expected { error: 'NOT_FOUND', …(1) } to deeply equal { from: '2026-11-10', …(6) }
+##[error]AssertionError: expected 404 to be 400 // Object.is equality
+##[error]AssertionError: expected 404 to be 400 // Object.is equality
+##[error]AssertionError: expected 404 to be 400 // Object.is equality
+##[error]AssertionError: expected 404 to be 401 // Object.is equality
+##[error]AssertionError: expected 404 to be 200 // Object.is equality

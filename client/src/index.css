@@ -261,3 +261,20 @@ button.danger {
 .filter-field .field-error {
   margin: 0;
 }
+
+/* F-09: My decisions counts. */
+.summary {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 0.5rem 1.5rem;
+}
+
+.summary dt {
+  font-weight: 600;
+}
+
+.summary dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

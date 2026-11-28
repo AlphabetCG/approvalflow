@@ -32,44 +32,33 @@ export function bangkokDayStart(value: string): Date | null {
   return new Date(`${value}T00:00:00.000+07:00`);
 }
 
-export function parseRequestFilters(
-  query: Record<string, unknown>,
-  { allowStatus }: { allowStatus: boolean },
-): FilterResult {
+// D-28: an empty value is no filter; a repeated parameter (an array) is a 400.
+function readParam(query: Record<string, unknown>, field: Field, errors: ErrorDetail[]): string | undefined {
+  const raw = query[field];
+  if (raw === undefined || raw === "") return undefined;
+  if (typeof raw !== "string") {
+    errors.push({ field, message: `${LABELS[field]} can be given only once` });
+    return undefined;
+  }
+  return raw;
+}
+
+export interface DateRange {
+  submittedFrom?: Date;
+  submittedBefore?: Date;
+}
+
+// D-26 date part, shared with the F-09 summary (D-41), which passes only from / to.
+// The field names say "submitted" because F-08 filters on submittedAt; the summary
+// applies the same instants to the decision time.
+export function parseDateRange(query: { from?: unknown; to?: unknown }): { value: DateRange; errors: ErrorDetail[] } {
   const errors: ErrorDetail[] = [];
-  const add = (field: Field, message: string) => errors.push({ field, message });
-
-  // D-28: an empty value is no filter; a repeated parameter (an array) is a 400.
-  const read = (field: Field): string | undefined => {
-    const raw = query[field];
-    if (raw === undefined || raw === "") return undefined;
-    if (typeof raw !== "string") {
-      add(field, `${LABELS[field]} can be given only once`);
-      return undefined;
-    }
-    return raw;
-  };
-
-  const value: RequestFilters = {};
-
-  const status = read("status");
-  if (status !== undefined) {
-    if (!allowStatus) add("status", "The review queue cannot be filtered by status");
-    else if (!STATUSES.includes(status)) add("status", `Status must be one of: ${STATUSES.join(", ")}`);
-    else value.status = status as RequestStatus;
-  }
-
-  const category = read("category");
-  if (category !== undefined) {
-    if (!CATEGORIES.includes(category)) add("category", `Category must be one of: ${CATEGORIES.join(", ")}`);
-    else value.category = category as RequestCategory;
-  }
-
+  const value: DateRange = {};
   const day = (field: "from" | "to"): Date | null | undefined => {
-    const raw = read(field);
+    const raw = readParam(query, field, errors);
     if (raw === undefined) return undefined;
     const start = bangkokDayStart(raw);
-    if (!start) add(field, `${LABELS[field]} must be a date (YYYY-MM-DD)`);
+    if (!start) errors.push({ field, message: `${LABELS[field]} must be a date (YYYY-MM-DD)` });
     return start;
   };
   const from = day("from");
@@ -77,7 +66,35 @@ export function parseRequestFilters(
   if (from) value.submittedFrom = from;
   if (to) value.submittedBefore = new Date(to.getTime() + DAY_MS); // "to" is inclusive
   // Only between two valid dates, so one mistake gives one error (F-08 v1.1).
-  if (from && to && from > to) add("to", "To must not be before From");
+  if (from && to && from > to) errors.push({ field: "to", message: "To must not be before From" });
+  return { value, errors };
+}
+
+export function parseRequestFilters(
+  query: Record<string, unknown>,
+  { allowStatus }: { allowStatus: boolean },
+): FilterResult {
+  const errors: ErrorDetail[] = [];
+  const value: RequestFilters = {};
+
+  const status = readParam(query, "status", errors);
+  if (status !== undefined) {
+    if (!allowStatus) errors.push({ field: "status", message: "The review queue cannot be filtered by status" });
+    else if (!STATUSES.includes(status)) {
+      errors.push({ field: "status", message: `Status must be one of: ${STATUSES.join(", ")}` });
+    } else value.status = status as RequestStatus;
+  }
+
+  const category = readParam(query, "category", errors);
+  if (category !== undefined) {
+    if (!CATEGORIES.includes(category)) {
+      errors.push({ field: "category", message: `Category must be one of: ${CATEGORIES.join(", ")}` });
+    } else value.category = category as RequestCategory;
+  }
+
+  const range = parseDateRange({ from: query.from, to: query.to });
+  errors.push(...range.errors);
+  Object.assign(value, range.value);
 
   return errors.length > 0 ? { ok: false, errors } : { ok: true, value };
 }

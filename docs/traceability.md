@@ -76,9 +76,9 @@ Requirement → feature → sprint → acceptance criterion → planned test →
 | FR-10, BR-01, NFR-03 | F-07 | 2 | AC-07-5, AC-07-6 | T-07-08, T-07-09 | `server/tests/second-review.int.test.ts` | PLANNED (F-07 v1 contract) | – |
 | FR-10, BR-07, BR-08 | F-07 | 2 | AC-07-7, AC-07-8 | T-07-10, T-07-11 | `server/tests/second-review.int.test.ts` | PLANNED (F-07 v1 contract) | – |
 | FR-10 | F-07 | 2 | AC-07-9, AC-07-6 | T-07-12..T-07-15 | `client/src/requests/RequestDetailPage.second.test.tsx`, `client/src/reviews/ReviewQueuePage.test.tsx` | PLANNED (F-07 v1 contract) | – |
-| FR-12 | F-09 | 3 | AC-09-1, AC-09-6, AC-09-7 | T-09-01, T-09-02, T-09-07 | `server/tests/summary.test.ts`, `server/tests/summary.int.test.ts` | PLANNED (F-09 v1 contract) | – |
-| FR-12, NFR-03 | F-09 | 3 | AC-09-2, AC-09-3, AC-09-4 | T-09-03, T-09-04, T-09-05 | `server/tests/summary.int.test.ts` | PLANNED (F-09 v1 contract) | – |
-| FR-12, NFR-01 | F-09 | 3 | AC-09-5 | T-09-06 | `server/tests/summary.int.test.ts` | PLANNED (F-09 v1 contract) | – |
-| FR-12 | F-09 | 3 | AC-09-8 | T-09-08..T-09-11 | `client/src/reviews/DecisionSummaryPage.test.tsx`, `client/src/App.test.tsx` | PLANNED (F-09 v1 contract) | – |
+| FR-12 | F-09 | 3 | AC-09-1, AC-09-6, AC-09-7 | T-09-01, T-09-02, T-09-07 | `server/tests/summary.test.ts` (tally), `server/tests/summary.int.test.ts` | T-09-02, T-09-07 FAIL on `6bdc53f` (RED, CI 46167601316); PASS on `212a6a0` (unit, API + DB) | 212a6a0 |
+| FR-12, NFR-03 | F-09 | 3 | AC-09-2, AC-09-3, AC-09-4 | T-09-03, T-09-04, T-09-05 | `server/tests/summary.int.test.ts` (own decisions, Bangkok days, 400) | FAIL on `6bdc53f` (RED); PASS on `212a6a0` (API + DB) | 212a6a0 |
+| FR-12, NFR-01 | F-09 | 3 | AC-09-5 | T-09-06 | `server/tests/summary.int.test.ts` (401 / 403) | FAIL on `6bdc53f` (RED, 404 unknown route); PASS on `212a6a0` (API + DB) | 212a6a0 |
+| FR-12 | F-09 | 3 | AC-09-8 | T-09-08..T-09-11 | `client/src/reviews/DecisionSummaryPage.test.tsx`, `client/src/App.test.tsx` (My decisions link) | 5 FAIL on `6bdc53f` (RED); PASS on `212a6a0` (component) | 212a6a0 |
 
 Do not mark a row PASS until the test has run on the stated commit.
