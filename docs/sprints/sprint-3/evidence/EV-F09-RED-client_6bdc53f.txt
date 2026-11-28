@@ -1,0 +1,28 @@
+ ✓ src/App.test.tsx > App authentication (F-01) > shows the login form when not signed in 286ms
+ ✓ src/App.test.tsx > App authentication (F-01) > shows the error, keeps the email and clears the password when login fails 414ms
+ × src/reviews/DecisionSummaryPage.test.tsx > DecisionSummaryPage (F-09) > shows my counts and the approved amount for the range in the URL 1034ms
+   → Unable to find role="heading" and name "My decisions"
+ ✓ src/App.test.tsx > App authentication (F-01) > tells the user when the server cannot be reached 326ms
+ ✓ src/App.test.tsx > App authentication (F-01) > shows the user after login and returns to the login form after sign out 430ms
+ ✓ src/App.test.tsx > App authentication (F-01) > opens the New request form from the header 81ms
+ ✓ src/App.test.tsx > App authentication (F-01) > opens My requests from the header 59ms
+ ✓ src/App.test.tsx > App authentication (F-01) > shows the Review queue link to a reviewer and opens the queue 56ms
+ ✓ src/App.test.tsx > App authentication (F-01) > does not show the Review queue link to a requester 21ms
+ × src/reviews/DecisionSummaryPage.test.tsx > DecisionSummaryPage (F-09) > starts with all time and applies a range 1009ms
+   → Unable to find an element with the text: All time. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ × src/App.test.tsx > App authentication (F-01) > shows the My decisions link to a reviewer and opens the summary 1020ms
+   → Unable to find role="link" and name "My decisions"
+ ✓ src/App.test.tsx > App authentication (F-01) > tells a signed-in user where to start on the home page 9ms
+ ✓ src/App.test.tsx > App authentication (F-01) > skips the login form when a session already exists 20ms
+ ✓ src/App.test.tsx > App session edge cases (F-01 v2) > stays signed in and says so when sign out fails because the API answers 500 71ms
+ ✓ src/App.test.tsx > App session edge cases (F-01 v2) > stays signed in and says so when sign out fails because the network fails 40ms
+ × src/reviews/DecisionSummaryPage.test.tsx > DecisionSummaryPage (F-09) > refuses From after To without calling the API 1015ms
+   → Unable to find an element with the text: Approved, which matches selector 'dt'. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ ✓ src/App.test.tsx > App session edge cases (F-01 v2) > shows the cannot-reach message when login answers 5xx 451ms
+ × src/reviews/DecisionSummaryPage.test.tsx > DecisionSummaryPage (F-09) > shows the messages of a 400 1005ms
+   → Unable to find role="alert"
+ ✓ src/App.test.tsx > App session edge cases (F-01 v2) > returns to the login page when a page's API call answers 401 646ms
+ ✓ src/App.test.tsx > App session edge cases (F-01 v2) > does not treat a failed login as a session end 360ms
+ ✓ src/App.test.tsx > App session edge cases (F-01 v2) > does not show the session-ended message on first load when nobody is signed in 12ms
+ Test Files  2 failed | 7 passed (9)
+      Tests  5 failed | 58 passed (63)

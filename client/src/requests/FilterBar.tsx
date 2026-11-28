@@ -34,11 +34,14 @@ export function toQuery(filters: Filters): string {
 export default function FilterBar({
   initial,
   withStatus,
+  withCategory = true,
   onApply,
   onClear,
 }: {
   initial: Filters;
   withStatus: boolean;
+  // F-09: the decision summary has dates only.
+  withCategory?: boolean;
   onApply: (filters: Filters) => void;
   onClear: () => void;
 }) {
@@ -73,17 +76,19 @@ export default function FilterBar({
           </select>
         </label>
       )}
-      <label>
-        Category
-        <select value={values.category ?? ""} onChange={set("category")}>
-          <option value="">All</option>
-          {CATEGORIES.map((c) => (
-            <option key={c.value} value={c.value}>
-              {c.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      {withCategory && (
+        <label>
+          Category
+          <select value={values.category ?? ""} onChange={set("category")}>
+            <option value="">All</option>
+            {CATEGORIES.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label>
         From
         <input type="date" value={values.from ?? ""} onChange={set("from")} />
