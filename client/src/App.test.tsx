@@ -145,6 +145,22 @@ describe("App authentication (F-01)", () => {
     render(<App />);
     expect(await screen.findByRole("link", { name: "My requests" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Review queue" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "My decisions" })).not.toBeInTheDocument(); // T-09-11
+  });
+
+  // T-09-11 (AC-09-8): only a reviewer gets the My decisions link.
+  it("shows the My decisions link to a reviewer and opens the summary", async () => {
+    mockApi({
+      "GET /api/auth/me": [json(200, { user: { ...alice, role: "REVIEWER" } })],
+      "GET /api/reviews/summary": [
+        json(200, { from: null, to: null, approved: 0, rejected: 0, returned: 0, total: 0, approvedAmount: "0.00" }),
+      ],
+    });
+    render(<App />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("link", { name: "My decisions" }));
+    expect(await screen.findByRole("heading", { name: "My decisions" })).toBeInTheDocument();
+    expect(await screen.findByText("All time")).toBeInTheDocument();
   });
 
   // Lab 5 Ep.7 (#30): the home page says where to start; the visible change of release B.
