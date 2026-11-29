@@ -21,3 +21,4 @@
 | 2026-11-28 | Claude Code | F-09 implementation (summary.ts, parseDateRange, DecisionSummaryPage; red/green tests T-09-01..11) | _TODO_ |
 | 2026-11-29 | Claude Code | F-05 implementation (migrations, drafts in submit.ts, Save draft / Edit page / Submit on the detail page; red/green tests T-05-01..23, E2E-05, T-08-11); reviewed by Member A | _TODO_ |
 | 2026-11-29 | Claude Code | F-06 implementation (return through decide(), resubmit from RETURNED, edit guard; Return / Resubmit UI; red/green tests T-06-01..18, E2E-06); reviewed by Member A | _TODO_ |
+| 2026-11-29 | Claude Code | F-07 implementation (migrations, decide() stages, second-reviewer round-robin, queue stage, detail UI; red/green tests T-07-01..15) | _TODO_ |

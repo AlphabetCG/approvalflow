@@ -278,3 +278,10 @@ button.danger {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* F-07: approved at stage 1, waiting for the second reviewer. */
+.status-second_review {
+  color: #6639ba;
+  background: #fbefff;
+  border-color: #c297ff;
+}

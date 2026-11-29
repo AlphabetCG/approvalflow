@@ -2,6 +2,7 @@
 // is readable by its requester or its assigned reviewer only (D-10, NFR-03).
 import type { PrismaClient } from "@prisma/client";
 import { prisma as defaultDb } from "../db";
+import { requiresSecondApproval } from "./decision-validation";
 import { filterWhere, type RequestFilters } from "./filters";
 
 export interface UserRef {
@@ -42,6 +43,9 @@ export interface RequestDetail {
   submittedAt: string | null;
   requester: UserRef;
   reviewer: UserRef | null;
+  // F-07: the stage-2 reviewer once set, and whether the amount needs two approvals (D-02).
+  secondReviewer: UserRef | null;
+  needsSecondApproval: boolean;
   history: HistoryEntry[];
 }
 
@@ -79,10 +83,12 @@ export async function findReadableRequest(
   db: PrismaClient = defaultDb,
 ): Promise<RequestDetail | null> {
   const r = await db.request.findFirst({
-    where: { id: requestId, OR: [{ requesterId: userId }, { reviewerId: userId }] },
+    // F-07 (D-35): the second reviewer reads the request too.
+    where: { id: requestId, OR: [{ requesterId: userId }, { reviewerId: userId }, { secondReviewerId: userId }] },
     include: {
       requester: USER_REF,
       reviewer: USER_REF,
+      secondReviewer: USER_REF,
       history: {
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         include: { actor: USER_REF },
@@ -100,6 +106,8 @@ export async function findReadableRequest(
     submittedAt: r.submittedAt?.toISOString() ?? null,
     requester: r.requester,
     reviewer: r.reviewer,
+    secondReviewer: r.secondReviewer,
+    needsSecondApproval: requiresSecondApproval(r.amount),
     history: r.history.map((h) => ({
       id: h.id,
       action: h.action,

@@ -84,6 +84,7 @@ describe("GET /api/reviews/queue", () => {
       amount: "1500.00",
       submittedAt: "2026-11-12T08:00:00.000Z",
       requester: { id: requester.id, email: requester.email, name: "Anan" },
+      stage: 1, // F-07
     });
 
     const otherQueue = await (await signedIn(other)).get("/api/reviews/queue");

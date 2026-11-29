@@ -35,12 +35,15 @@ function check(action: Action, reason: string, highValue: boolean): string | nul
 export default function DecisionSection({
   requestId,
   amount,
+  allowReturn = true,
   onDecided,
   onStale,
 }: {
   requestId: string;
   // The request's amount as the API sends it, e.g. "20000.01" (CR-01).
   amount: string;
+  // F-07 (D-37): stage 2 has approve and reject only.
+  allowReturn?: boolean;
   onDecided: (decision: Decision) => void;
   // The API refused (403, 404, 409): the page shows the message and reloads the
   // request, because its status changed (this section may then disappear).
@@ -110,9 +113,11 @@ export default function DecisionSection({
           <button type="button" className="danger" onClick={() => void decide("reject")}>
             Reject
           </button>
-          <button type="button" onClick={() => void decide("return")}>
-            Return
-          </button>
+          {allowReturn && (
+            <button type="button" onClick={() => void decide("return")}>
+              Return
+            </button>
+          )}
         </div>
       </fieldset>
       {error && <p role="alert">{error}</p>}

@@ -18,6 +18,14 @@ export function requiresApproveComment(amount: Prisma.Decimal): boolean {
   return amount.greaterThan(HIGH_VALUE_LIMIT);
 }
 
+// F-07 (D-02): approvals of requests above this amount (THB) need a second stage.
+export const SECOND_STAGE_LIMIT = 50000;
+
+// Decimal comparison like BR-08: 50000.00 is one stage, 50000.01 is two.
+export function requiresSecondApproval(amount: Prisma.Decimal): boolean {
+  return amount.greaterThan(SECOND_STAGE_LIMIT);
+}
+
 export type DecisionValidation =
   | { ok: true; reason: string | null }
   | { ok: false; errors: { field: "reason"; message: string }[] };

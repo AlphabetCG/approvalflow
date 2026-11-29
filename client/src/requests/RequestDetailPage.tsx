@@ -2,6 +2,7 @@
 // F-04b: the assigned reviewer of a SUBMITTED request gets the Decision section (F-04 v2, AC-04-11, AC-04-12).
 // F-05: the requester of a DRAFT gets Edit and Submit request (F-05 v2, AC-05-12).
 // F-06: the requester of a RETURNED request gets Edit and Resubmit (F-06 v1.1, AC-06-11).
+// F-07: above 50,000 THB a second reviewer approves in SECOND_REVIEW (F-07 v1.1, AC-07-9).
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { ApiError, api, errorMessage } from "../api";
@@ -83,7 +84,10 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
   }
 
   const r = state.request;
-  const canDecide = r.status === "SUBMITTED" && r.reviewer?.id === currentUserId;
+  // F-07 (D-37): the stage-1 reviewer in SUBMITTED, the second reviewer in SECOND_REVIEW.
+  const canDecide =
+    (r.status === "SUBMITTED" && r.reviewer?.id === currentUserId) ||
+    (r.status === "SECOND_REVIEW" && r.secondReviewer?.id === currentUserId);
   // F-05 (D-21) / F-06 (D-32): only the requester may edit or (re)submit; the API checks it again.
   const isOwnEditable = (r.status === "DRAFT" || r.status === "RETURNED") && r.requester.id === currentUserId;
   const resubmit = r.status === "RETURNED";
@@ -105,9 +109,17 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
   }
 
   function applyDecision(d: Decision) {
-    setState({ kind: "loaded", request: { ...r, status: d.status, history: [...r.history, d.decision] } });
+    const secondReviewer = d.secondReviewer ?? r.secondReviewer ?? null;
+    setState({
+      kind: "loaded",
+      request: { ...r, status: d.status, secondReviewer, history: [...r.history, d.decision] },
+    });
     const done: Record<string, string> = { APPROVED: "approved", REJECTED: "rejected", RETURNED: "returned" };
-    setNotice({ kind: "success", text: `Request ${done[d.status] ?? d.status}.` });
+    const text =
+      d.status === "SECOND_REVIEW"
+        ? `Approved at stage 1. Sent to ${secondReviewer?.name ?? "another reviewer"} for the second approval.`
+        : `Request ${done[d.status] ?? d.status}.`;
+    setNotice({ kind: "success", text });
   }
 
   function refused(message: string) {
@@ -125,6 +137,7 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
         </p>
       )}
       {notice?.kind === "refused" && <p role="alert">{notice.text}</p>}
+      {r.needsSecondApproval && <p className="notice">Needs two approvals (above 50,000 THB)</p>}
       <section aria-label="Request details">
         <dl>
           <dt>Status</dt>
@@ -139,6 +152,12 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
           <dd>{person(r.requester)}</dd>
           <dt>Reviewer</dt>
           <dd>{r.reviewer ? person(r.reviewer) : "Not assigned yet"}</dd>
+          {r.secondReviewer && (
+            <>
+              <dt>Second reviewer</dt>
+              <dd>{person(r.secondReviewer)}</dd>
+            </>
+          )}
           <dt>Submitted</dt>
           <dd>
             {r.submittedAt ? <time dateTime={r.submittedAt}>{formatDateTime(r.submittedAt)}</time> : "Not submitted"}
@@ -155,7 +174,13 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
           </button>
         </div>
       )}
-      {canDecide && <DecisionSection requestId={r.id} amount={r.amount} onDecided={applyDecision} onStale={refused} />}
+      {canDecide && <DecisionSection
+          requestId={r.id}
+          amount={r.amount}
+          allowReturn={r.status === "SUBMITTED"}
+          onDecided={applyDecision}
+          onStale={refused}
+        />}
       <section aria-labelledby="history-heading">
         <h2 id="history-heading">History</h2>
         <ol className="history">
