@@ -91,7 +91,8 @@ describe("EditRequestPage (F-05)", () => {
     mockApi({ "GET /api/requests/d1": [json(200, { ...draft, status: "SUBMITTED" })] });
     renderPage();
 
-    expect(await screen.findByText("Only a draft can be edited.")).toBeInTheDocument();
+    // F-06 (D-32) revised the message when RETURNED became editable.
+    expect(await screen.findByText("Only a draft or a returned request can be edited.")).toBeInTheDocument();
     expect(screen.queryByLabelText("Title")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
   });

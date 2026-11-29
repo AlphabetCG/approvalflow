@@ -249,7 +249,7 @@ describe("RequestDetailPage decisions (F-04b)", () => {
     await screen.findByRole("region", { name: "Decision" });
 
     expect(field()).toHaveAccessibleDescription(
-      "Required when approving a request over 20,000 THB and when rejecting (10–1000 characters).",
+      "Required when approving a request over 20,000 THB, and when rejecting or returning (10–1000 characters).",
     );
   });
 

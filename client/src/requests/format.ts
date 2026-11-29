@@ -16,5 +16,7 @@ const ACTION_LABELS: Record<string, string> = {
   SUBMIT: "Submitted",
   APPROVE: "Approved",
   REJECT: "Rejected",
+  RETURN: "Returned", // F-06
+  RESUBMIT: "Resubmitted", // F-06
 };
 export const actionLabel = (action: string) => ACTION_LABELS[action] ?? action;
