@@ -91,7 +91,8 @@ describe("EditRequestPage (F-05)", () => {
     mockApi({ "GET /api/requests/d1": [json(200, { ...draft, status: "SUBMITTED" })] });
     renderPage();
 
-    expect(await screen.findByText("Only a draft can be edited.")).toBeInTheDocument();
+    // F-06 (D-32) revised the message when RETURNED became editable.
+    expect(await screen.findByText("Only a draft or a returned request can be edited.")).toBeInTheDocument();
     expect(screen.queryByLabelText("Title")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
   });
@@ -104,5 +105,17 @@ describe("EditRequestPage (F-05)", () => {
     expect(await screen.findByText("Request not found.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "My requests" })).toHaveAttribute("href", "/requests");
     expect(screen.queryByLabelText("Title")).not.toBeInTheDocument();
+  });
+});
+
+// F-06 (contract F-06 v1.1, D-32).
+describe("EditRequestPage returned request (F-06)", () => {
+  // T-06-18 (AC-06-11)
+  it("opens the form for a RETURNED request with the stored values", async () => {
+    mockApi({ "GET /api/requests/d1": [json(200, { ...draft, status: "RETURNED" })] });
+    renderPage();
+
+    expect(await screen.findByLabelText("Title")).toHaveValue("Conference travel");
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeEnabled();
   });
 });

@@ -1,5 +1,6 @@
 // F-02: store a validated request with its reviewer and first history row.
 // F-05: drafts (D-18..D-22): create, edit and submit a request saved as DRAFT.
+// F-06: edit and resubmit a RETURNED request (D-30..D-32).
 import type { Prisma, PrismaClient, RequestStatus } from "@prisma/client";
 import type { AuthUser } from "../auth/session";
 import { prisma as defaultDb } from "../db";
@@ -86,10 +87,10 @@ export async function submitRequest(
   return toResponse(created);
 }
 
-// BR-05: the statuses in which the requester may edit (T-05-01). F-06 adds RETURNED.
-const EDITABLE: readonly RequestStatus[] = ["DRAFT"];
+// BR-05: the statuses in which the requester may edit (T-05-01): DRAFT (F-05) and RETURNED (F-06, D-32).
+const EDITABLE: readonly RequestStatus[] = ["DRAFT", "RETURNED"];
 export const canEdit = (status: RequestStatus): boolean => EDITABLE.includes(status);
-export const ONLY_DRAFT_MESSAGE = "Only a draft can be edited";
+export const ONLY_DRAFT_MESSAGE = "Only a draft or a returned request can be edited";
 
 // F-05 (D-19, D-22): no reviewer, no submittedAt, one CREATE_DRAFT row, in one statement.
 export async function createDraft(
@@ -137,6 +138,7 @@ export async function updateDraft(
 }
 
 // Submit checks 2–5 of the contract. The stored fields are not validated again (D-18).
+// F-06 (D-30, D-31): from RETURNED it keeps the reviewer and the first submittedAt and writes RESUBMIT.
 export async function submitDraft(
   requester: Requester,
   requestId: string,
@@ -144,19 +146,27 @@ export async function submitDraft(
 ): Promise<SubmittedRequest> {
   return db.$transaction(async (tx) => {
     const r = await findOwn(tx, requester.id, requestId);
-    if (r.status !== "DRAFT") throw conflict(`This request is already ${r.status}`);
-    const reviewerId = await assignReviewer(tx, requester);
-    // WHERE status = 'DRAFT': of two simultaneous submits only one updates the row (BR-07).
+    if (r.status !== "DRAFT" && r.status !== "RETURNED") throw conflict(`This request is already ${r.status}`);
+    const resubmit = r.status === "RETURNED";
+    // WHERE status = <read status>: of two simultaneous submits only one updates the row (BR-07).
     const updated = await tx.request.updateMany({
-      where: { id: requestId, requesterId: requester.id, status: "DRAFT" },
-      data: { status: "SUBMITTED", reviewerId, submittedAt: new Date() },
+      where: { id: requestId, requesterId: requester.id, status: r.status },
+      data: resubmit
+        ? { status: "SUBMITTED" }
+        : { status: "SUBMITTED", reviewerId: await assignReviewer(tx, requester), submittedAt: new Date() },
     });
     if (updated.count === 0) {
       const now = await tx.request.findUniqueOrThrow({ where: { id: requestId }, select: { status: true } });
       throw conflict(`This request is already ${now.status}`);
     }
     await tx.requestHistory.create({
-      data: { requestId, actorId: requester.id, action: "SUBMIT", fromStatus: "DRAFT", toStatus: "SUBMITTED" },
+      data: {
+        requestId,
+        actorId: requester.id,
+        action: resubmit ? "RESUBMIT" : "SUBMIT",
+        fromStatus: r.status,
+        toStatus: "SUBMITTED",
+      },
     });
     return toResponse(await tx.request.findUniqueOrThrow({ where: { id: requestId }, include: INCLUDE }));
   });

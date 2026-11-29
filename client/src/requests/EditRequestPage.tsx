@@ -1,4 +1,5 @@
-// F-05: edit a draft (contract F-05 v2 UI section, AC-05-12). The API enforces BR-05
+// F-05: edit a draft (contract F-05 v2 UI section, AC-05-12); F-06: also a RETURNED request (D-32).
+// The API enforces BR-05
 // and D-21; this page only mirrors them.
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
@@ -14,7 +15,7 @@ type State =
   | { kind: "error"; message: string }
   | { kind: "editing" };
 
-const NOT_EDITABLE = "Only a draft can be edited.";
+const NOT_EDITABLE = "Only a draft or a returned request can be edited.";
 
 export default function EditRequestPage() {
   const { id = "" } = useParams();
@@ -24,6 +25,8 @@ export default function EditRequestPage() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // "Draft saved." for a draft (F-05), "Changes saved." for a returned request (F-06).
+  const [savedText, setSavedText] = useState("Draft saved.");
 
   useEffect(() => {
     let active = true;
@@ -31,8 +34,9 @@ export default function EditRequestPage() {
     api<RequestDetail>(`/api/requests/${encodeURIComponent(id)}`)
       .then((r) => {
         if (!active) return;
-        if (r.status !== "DRAFT") return setState({ kind: "not-editable" });
+        if (r.status !== "DRAFT" && r.status !== "RETURNED") return setState({ kind: "not-editable" });
         setForm({ title: r.title, category: r.category, amount: r.amount, description: r.description });
+        setSavedText(r.status === "RETURNED" ? "Changes saved." : "Draft saved.");
         setState({ kind: "editing" });
       })
       .catch((err: unknown) => {
@@ -59,7 +63,7 @@ export default function EditRequestPage() {
     try {
       // D-20: the body always carries all four fields.
       await api(`/api/requests/${encodeURIComponent(id)}`, { method: "PATCH", body: result.value });
-      navigate(`/requests/${id}`, { state: { notice: "Draft saved." } });
+      navigate(`/requests/${id}`, { state: { notice: savedText } });
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) return setState({ kind: "not-editable" });
       if (err instanceof ApiError && err.status === 404) return setState({ kind: "not-found" });
@@ -103,7 +107,7 @@ export default function EditRequestPage() {
 
   return (
     <section className="form-page">
-      <h1>Edit draft</h1>
+      <h1>Edit request</h1>
       <form onSubmit={onSubmit} noValidate>
         <RequestFormFields form={form} errors={fieldErrors} disabled={saving} onChange={setForm} />
         {error && <p role="alert">{error}</p>}

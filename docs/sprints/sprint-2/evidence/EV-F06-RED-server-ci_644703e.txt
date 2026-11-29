@@ -1,0 +1,20 @@
+CI run 46255550225 (ci-docker.yml, workflow_dispatch) on 644703e (red commit, pushed as ci/49-return-red so the run is on that commit)
+https://github.com/AlphabetCG/approvalflow/actions/runs/46255550225
+
+return.int.test.ts: 14 failed, all on missing behavior (404 from the router for /return, 404 instead of 409/200 on submit from RETURNED); the other 253 passed, so the migration alone breaks nothing.
+Deviation from contract v1.2: T-06-06 was planned as the only guard, but its fixture builds the RETURNED request through POST /return (no direct Prisma insert), so before F-06 it fails at the fixture (expected 404 to be 200): red, not a guard.
+
+^[[31m⎯⎯⎯⎯⎯⎯^[[39m^[[1m^[[41m Failed Tests 14 ^[[49m^[[22m^[[31m⎯⎯⎯⎯⎯⎯⎯^[[39m
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 200 // Object.is equality^[[39m
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 400 // Object.is equality^[[39m
+^[[31m^[[1mAssertionError^[[22m: expected { error: 'NOT_FOUND', …(1) } to deeply equal { error: 'NOT_FOUND', …(1) }^[[39m
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 200 // Object.is equality^[[39m
+^[[31m^[[1mAssertionError^[[22m: expected [ 200, 404 ] to deeply equal [ 200, 409 ]^[[39m
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 200 // Object.is equality^[[39m
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 200 // Object.is equality^[[39m
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 200 // Object.is equality^[[39m
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 200 // Object.is equality^[[39m
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 200 // Object.is equality^[[39m
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 200 // Object.is equality^[[39m
+^[[2m Test Files ^[[22m ^[[1m^[[31m1 failed^[[39m^[[22m^[[2m | ^[[22m^[[1m^[[32m19 passed^[[39m^[[22m^[[90m (20)^[[39m
+^[[2m      Tests ^[[22m ^[[1m^[[31m14 failed^[[39m^[[22m^[[2m | ^[[22m^[[1m^[[32m253 passed^[[39m^[[22m^[[90m (267)^[[39m

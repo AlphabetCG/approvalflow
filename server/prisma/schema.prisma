@@ -56,6 +56,7 @@ enum RequestStatus {
   APPROVED
   REJECTED
   DRAFT // F-05: saved, not submitted yet (no reviewer, no submittedAt)
+  RETURNED // F-06: sent back to the requester for changes; keeps reviewer and submittedAt
 }
 
 // What a RequestHistory row records. F-04 writes APPROVE and REJECT.
@@ -64,6 +65,8 @@ enum HistoryAction {
   APPROVE
   REJECT
   CREATE_DRAFT // F-05: null -> DRAFT
+  RETURN // F-06: SUBMITTED -> RETURNED, by the assigned reviewer, with a reason
+  RESUBMIT // F-06: RETURNED -> SUBMITTED, by the requester
 }
 
 // F-02. CHECK constraints added by hand in the add_requests migration:

@@ -151,3 +151,77 @@ describe("RequestDetailPage drafts (F-05)", () => {
     expect(calls).toEqual(["GET /api/requests/d1", "POST /api/requests/d1/submit", "GET /api/requests/d1"]);
   });
 });
+
+// F-06: a RETURNED request on the detail page (contract F-06 v1.1, AC-06-11).
+describe("RequestDetailPage returned request (F-06)", () => {
+  const returnEntry = {
+    id: "h3",
+    action: "RETURN",
+    fromStatus: "SUBMITTED",
+    toStatus: "RETURNED",
+    reason: "Please attach the receipt",
+    createdAt: "2026-11-29T11:00:00.000Z",
+    actor: chai,
+  };
+  const returned = { ...submitted, status: "RETURNED", history: [...submitted.history, returnEntry] };
+  const resubmitted = {
+    ...submitted,
+    history: [
+      ...returned.history,
+      { ...returnEntry, id: "h4", action: "RESUBMIT", fromStatus: "RETURNED", toStatus: "SUBMITTED", reason: null, actor: anan },
+    ],
+  };
+
+  // T-06-16 (AC-06-11)
+  it("shows Edit and Resubmit to the requester, and neither (nor a Decision section) to the reviewer", async () => {
+    mockApi({ "GET /api/requests/d1": [json(200, returned)] });
+    const { unmount } = renderAs(anan.id);
+
+    expect(await screen.findByRole("link", { name: "Edit" })).toHaveAttribute("href", "/requests/d1/edit");
+    expect(screen.getByRole("button", { name: "Resubmit" })).toBeEnabled();
+    expect(screen.getByRole("region", { name: "History" })).toHaveTextContent("Reason: Please attach the receipt");
+    unmount();
+
+    renderAs(chai.id);
+    expect(await screen.findByRole("heading", { name: "Conference travel" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Resubmit" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Decision" })).not.toBeInTheDocument();
+  });
+
+  // T-06-17 (AC-06-11)
+  it("resubmits and shows SUBMITTED without a page reload", async () => {
+    const calls = mockApi({
+      "GET /api/requests/d1": [json(200, returned), json(200, resubmitted)],
+      "POST /api/requests/d1/submit": [
+        json(200, { ...resubmitted, history: undefined, reviewer: { id: chai.id, email: chai.email } }),
+      ],
+    });
+    renderAs(anan.id);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Resubmit" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Request resubmitted. Status: SUBMITTED. Reviewer: chai@example.com.",
+    );
+    expect(await within(details()).findByText("SUBMITTED")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "History" })).getAllByRole("listitem")).toHaveLength(4);
+    expect(calls).toEqual(["GET /api/requests/d1", "POST /api/requests/d1/submit", "GET /api/requests/d1"]);
+  });
+
+  // T-06-17 (AC-06-11)
+  it("shows a 409 on resubmit and loads the request again", async () => {
+    const calls = mockApi({
+      "GET /api/requests/d1": [json(200, returned), json(200, resubmitted)],
+      "POST /api/requests/d1/submit": [json(409, { error: "CONFLICT", message: "This request is already SUBMITTED" })],
+    });
+    renderAs(anan.id);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Resubmit" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("This request is already SUBMITTED");
+    expect(calls).toEqual(["GET /api/requests/d1", "POST /api/requests/d1/submit", "GET /api/requests/d1"]);
+  });
+});
