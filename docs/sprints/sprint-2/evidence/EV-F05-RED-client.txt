@@ -1,0 +1,44 @@
+﻿Client red run (local, Vitest) for F-05 on the pre-change code + new tests (base staging 63d85a6).
+All failures are missing behavior (no Save draft / Edit / Submit request, no edit form) or the null-reviewer crash the contract names (TypeError reading 'name'), not compile errors.
+ ❯ src/requests/MyRequestsPage.test.tsx (4 tests | 1 failed) 1244ms
+     × shows a draft row without reviewer or submit time 1014ms
+ ❯ src/requests/EditRequestPage.test.tsx (3 tests | 3 failed) 3083ms
+     × fills the form with the stored values and saves all four fields 1041ms
+     × shows no form for a request that is not a draft 1019ms
+     × shows "Request not found." with a link to My requests on 404 1020ms
+ ❯ src/requests/RequestDetailPage.draft.test.tsx (4 tests | 4 failed) 4079ms
+     × shows Edit and Submit request to the requester of a draft, without a reviewer 1035ms
+     × shows neither button to anyone else 1008ms
+     × submits the draft and shows the new status and reviewer 1021ms
+     × shows a 409 in an alert and loads the request again 1011ms
+ ❯ src/requests/NewRequestPage.test.tsx (11 tests | 2 failed) 11317ms
+     × validates like submit and makes no call for an empty form 51ms
+     × sends the form to /api/requests/drafts and opens the draft with "Draft saved." 1142ms
+TestingLibraryElementError: Unable to find a label with the text of: Title
+ ❯ src/requests/EditRequestPage.test.tsx:72:32
+TestingLibraryElementError: Unable to find an element with the text: Only a draft can be edited.. This could be 
+ ❯ src/requests/EditRequestPage.test.tsx:94:25
+TestingLibraryElementError: Unable to find an element with the text: Request not found.. This could be because the 
+ ❯ src/requests/EditRequestPage.test.tsx:104:25
+TestingLibraryElementError: Unable to find role="row"
+ ❯ src/requests/MyRequestsPage.test.tsx:116:31
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Save draft"
+ ❯ src/requests/NewRequestPage.test.tsx:242:22
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Save draft"
+ ❯ src/requests/NewRequestPage.test.tsx:258:22
+TestingLibraryElementError: Unable to find role="link" and name "Edit"
+ ❯ src/requests/RequestDetailPage.draft.test.tsx:94:25
+TestingLibraryElementError: Unable to find role="heading" and name "Conference travel"
+ ❯ src/requests/RequestDetailPage.draft.test.tsx:108:25
+TestingLibraryElementError: Unable to find role="button" and name "Submit request"
+ ❯ src/requests/RequestDetailPage.draft.test.tsx:124:35
+TestingLibraryElementError: Unable to find role="button" and name "Submit request"
+ ❯ src/requests/RequestDetailPage.draft.test.tsx:147:35
+TypeError: Cannot read properties of null (reading 'name')
+TypeError: Cannot read properties of null (reading 'name')
+ ❯ src/requests/MyRequestsPage.tsx:52:35
+TypeError: Cannot read properties of null (reading 'name')
+TypeError: Cannot read properties of null (reading 'name')
+TypeError: Cannot read properties of null (reading 'name')
+ Test Files  4 failed | 7 passed (11)
+      Tests  10 failed | 63 passed (73)

@@ -1,8 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import NewRequestPage from "./NewRequestPage";
+import RequestDetailPage from "./RequestDetailPage";
 
 const json = (status: number, body?: unknown) =>
   ({ ok: status < 400, status, statusText: "", json: async () => body ?? {} }) as Response;
@@ -192,5 +193,81 @@ describe("NewRequestPage (F-02)", () => {
     );
     expect(screen.getByLabelText("Amount (THB)")).toHaveAccessibleDescription("Amount must be at most 100000");
     expect(screen.getByLabelText("Description")).not.toHaveAccessibleDescription();
+  });
+});
+
+// F-05: Save draft (contract docs/sprints/sprint-2/F-05.md v2, AC-05-12).
+describe("NewRequestPage drafts (F-05)", () => {
+  const saveDraft = () => screen.getByRole("button", { name: "Save draft" });
+  const anan = { id: "u1", email: "anan@example.com", name: "Anan" };
+  const draft = {
+    id: "d1",
+    title: "Conference travel",
+    category: "TRAVEL",
+    amount: "1500.50",
+    description: "Train tickets to the conference",
+    status: "DRAFT",
+    submittedAt: null,
+    requester: anan,
+    reviewer: null,
+    history: [
+      {
+        id: "h1",
+        action: "CREATE_DRAFT",
+        fromStatus: null,
+        toStatus: "DRAFT",
+        reason: null,
+        createdAt: "2026-11-29T09:00:00.000Z",
+        actor: anan,
+      },
+    ],
+  };
+
+  const renderWithDetail = () =>
+    render(
+      <MemoryRouter initialEntries={["/requests/new"]}>
+        <Routes>
+          <Route path="/requests/new" element={<NewRequestPage />} />
+          <Route path="/requests/:id" element={<RequestDetailPage currentUserId={anan.id} />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+  // T-05-17 (AC-05-12)
+  it("validates like submit and makes no call for an empty form", async () => {
+    const fetchMock = mockFetch();
+    renderWithDetail();
+    const user = userEvent.setup();
+
+    await user.click(saveDraft());
+
+    expect(screen.getByLabelText("Title")).toHaveAccessibleDescription("Title is required");
+    expect(screen.getByLabelText("Category")).toHaveAccessibleDescription("Choose a category");
+    expect(screen.getByLabelText("Amount (THB)")).toHaveAccessibleDescription("Amount must be a number");
+    expect(screen.getByLabelText("Description")).toHaveAccessibleDescription("Description is required");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  // T-05-18 (AC-05-12)
+  it("sends the form to /api/requests/drafts and opens the draft with \"Draft saved.\"", async () => {
+    const fetchMock = mockFetch(json(201, { ...draft, history: undefined }), json(200, draft));
+    renderWithDetail();
+    const user = userEvent.setup();
+
+    await fillValid(user);
+    await user.click(saveDraft());
+
+    expect(await screen.findByRole("heading", { name: "Conference travel" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Draft saved.");
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/api/requests/drafts");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body as string)).toEqual({
+      title: "Conference travel",
+      category: "TRAVEL",
+      amount: 1500.5,
+      description: "Train tickets to the conference",
+    });
+    expect((fetchMock.mock.calls[1] as unknown as [string])[0]).toBe("/api/requests/d1");
   });
 });
