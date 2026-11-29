@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Prisma } from "@prisma/client";
-import { requiresApproveComment, validateDecision } from "../src/requests/decision-validation";
+import { requiresApproveComment, requiresSecondApproval, validateDecision } from "../src/requests/decision-validation";
 import { nextStatus } from "../src/requests/transitions";
 
 describe("nextStatus (F-04 state machine)", () => {
@@ -82,5 +82,28 @@ describe("requiresApproveComment (CR-01)", () => {
     ["100000.00", true],
   ])("%s THB -> %s", (amount, expected) => {
     expect(requiresApproveComment(new Prisma.Decimal(amount))).toBe(expected);
+  });
+});
+
+// T-07-01 (AC-07-1, AC-07-2, D-02) — F-07: the second-stage threshold is exact on Decimal values.
+describe("requiresSecondApproval (F-07)", () => {
+  it.each([
+    ["50000.00", false],
+    ["50000.01", true],
+    ["100000.00", true],
+    ["0.01", false],
+  ])("%s THB -> %s", (amount, expected) => {
+    expect(requiresSecondApproval(new Prisma.Decimal(amount))).toBe(expected);
+  });
+});
+
+// T-07-02 (AC-07-4, D-34) — F-07: SECOND_REVIEW ends in APPROVED or REJECTED.
+describe("nextStatus from SECOND_REVIEW (F-07)", () => {
+  it.each([
+    ["SECOND_REVIEW", "APPROVE", "APPROVED"],
+    ["SECOND_REVIEW", "REJECT", "REJECTED"],
+    ["APPROVED", "APPROVE", null],
+  ] as const)("%s + %s -> %s", (from, action, to) => {
+    expect(nextStatus(from, action)).toBe(to);
   });
 });

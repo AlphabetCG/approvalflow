@@ -28,6 +28,7 @@ export default function ReviewQueuePage() {
                   Amount (THB)
                 </th>
                 <th scope="col">Submitted</th>
+                <th scope="col">Stage</th>
               </tr>
             </thead>
             <tbody>
@@ -42,6 +43,7 @@ export default function ReviewQueuePage() {
                   <td>
                     <time dateTime={r.submittedAt}>{formatDateTime(r.submittedAt)}</time>
                   </td>
+                  <td>{r.stage ?? 1}</td>
                 </tr>
               ))}
             </tbody>

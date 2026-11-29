@@ -2,7 +2,7 @@
 
 // F-08: the statuses the API can return, for the Status filter. F-05 adds DRAFT and
 // F-06 RETURNED here when their migrations land (server: the RequestStatus enum).
-export const REQUEST_STATUSES = ["SUBMITTED", "APPROVED", "REJECTED", "DRAFT"] as const;
+export const REQUEST_STATUSES = ["SUBMITTED", "APPROVED", "REJECTED", "DRAFT", "SECOND_REVIEW"] as const;
 
 export interface UserRef {
   id: string;
@@ -42,6 +42,9 @@ export interface RequestDetail {
   submittedAt: string | null;
   requester: UserRef;
   reviewer: UserRef | null;
+  // F-07: the stage-2 reviewer once set, and whether the amount needs two approvals (D-02).
+  secondReviewer?: UserRef | null;
+  needsSecondApproval?: boolean;
   history: HistoryEntry[];
 }
 
@@ -53,11 +56,15 @@ export interface QueueItem {
   amount: string;
   submittedAt: string;
   requester: UserRef;
+  // F-07: 1 = first approval, 2 = second approval.
+  stage?: 1 | 2;
 }
 
 // F-04: response of POST /api/requests/:id/approve and /reject.
 export interface Decision {
   id: string;
   status: string;
+  // F-07: set when the request needs (or got) a second reviewer.
+  secondReviewer?: UserRef | null;
   decision: HistoryEntry;
 }

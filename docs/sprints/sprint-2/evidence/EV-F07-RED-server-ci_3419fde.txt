@@ -1,0 +1,42 @@
+CI run 46256125276 (ci-docker.yml, workflow_dispatch) on 3419fde, feature/50-multi-stage
+https://github.com/AlphabetCG/approvalflow/actions/runs/46256125276
+
+Error: unexpected
+ ❯  integration  tests/second-review.int.test.ts (10 tests | 9 failed) 526ms
+PrismaClientUnknownRequestError: 
+AssertionError: expected { error: 'VALIDATION_ERROR', …(2) } to deeply equal { error: 'VALIDATION_ERROR', …(2) }
+ FAIL   integration  tests/second-review.int.test.ts > stage 1 (F-07) > sends a 50,000.01 THB request to a second reviewer after the first approval
+AssertionError: expected { …(3) } to match object { …(4) }
+ FAIL   integration  tests/second-review.int.test.ts > stage 1 (F-07) > picks second reviewers round-robin in the order of the stage-1 approvals
+AssertionError: expected undefined to deeply equal { …(3) }
+ FAIL   integration  tests/second-review.int.test.ts > stage 1 (F-07) > refuses the stage-1 approval when nobody can take stage 2, and still allows a reject
+AssertionError: expected 200 to be 409 // Object.is equality
+ FAIL   integration  tests/second-review.int.test.ts > stage 2 (F-07) > moves the request from the stage-1 queue to the second reviewer's queue
+AssertionError: expected [ [ …(2) ] ] to deeply equal [ …(2) ]
+ FAIL   integration  tests/second-review.int.test.ts > stage 2 (F-07) > applies the queue filters to both stages
+AssertionError: expected [] to deeply equal [ 'cmx1qqq5e001s21ljry72e2ps' ]
+ FAIL   integration  tests/second-review.int.test.ts > stage 2 (F-07) > lets the second reviewer approve or reject
+AssertionError: expected 404 to be 200 // Object.is equality
+ FAIL   integration  tests/second-review.int.test.ts > stage 2 (F-07) > keeps stage 2 for the second reviewer only, and lets both reviewers read it
+AssertionError: expected 409 to be 403 // Object.is equality
+ FAIL   integration  tests/second-review.int.test.ts > stage 2 (F-07) > stores only one of two simultaneous stage-2 approvals
+AssertionError: expected [ 404, 404 ] to deeply equal [ 200, 409 ]
+ FAIL   integration  tests/second-review.int.test.ts > stage 2 (F-07) > needs the BR-08 comment for the second approval too
+AssertionError: expected 404 to be 400 // Object.is equality
+ Test Files  2 failed | 18 passed (20)
+      Tests  10 failed | 253 passed (263)
+##[error]AssertionError: expected { error: 'VALIDATION_ERROR', …(2) } to deeply equal { error: 'VALIDATION_ERROR', …(2) }
+##[error]AssertionError: expected { …(3) } to match object { …(4) }
+##[error]AssertionError: expected undefined to deeply equal { …(3) }
+##[error]AssertionError: expected 200 to be 409 // Object.is equality
+##[error]AssertionError: expected [ [ …(2) ] ] to deeply equal [ …(2) ]
+##[error]AssertionError: expected [] to deeply equal [ 'cmx1qqq5e001s21ljry72e2ps' ]
+##[error]AssertionError: expected 404 to be 200 // Object.is equality
+##[error]AssertionError: expected 409 to be 403 // Object.is equality
+##[error]AssertionError: expected [ 404, 404 ] to deeply equal [ 200, 409 ]
+##[error]AssertionError: expected 404 to be 400 // Object.is equality
+
+Note: filters.int.test.ts T-08-06 (?status=PAID) also fails on this commit. That is D-25 working as designed: the
+status list comes from the RequestStatus enum, and the RED migration adds SECOND_REVIEW. The expected message
+is updated in the GREEN commit (same as F-05 did for DRAFT). The PrismaClientUnknownRequestError lines are the
+logged output of an existing test that blocks history inserts on purpose (T-02), not a failure.

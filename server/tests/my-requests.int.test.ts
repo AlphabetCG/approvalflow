@@ -101,6 +101,8 @@ describe("GET /api/requests/:id", () => {
       submittedAt: "2026-11-12T09:00:00.000Z",
       requester: ref(requester),
       reviewer: ref(reviewer),
+      secondReviewer: null, // F-07
+      needsSecondApproval: false, // F-07 (1500.00 is not above D-02)
       history: [
         {
           id: expect.any(String),
