@@ -1,0 +1,28 @@
+Client red run (local, Vitest) for F-06: F-05 code + the add_returned_status migration + the new tests (commit 644703e).
+All 7 failures are missing controls (no Return / Resubmit / Edit for RETURNED, no edit form for RETURNED), not compile errors.
+﻿ ❯ src/requests/EditRequestPage.test.tsx (4 tests | 1 failed) 1587ms
+     × opens the form for a RETURNED request with the stored values 1019ms
+ ❯ src/requests/RequestDetailPage.decision.test.tsx (17 tests | 3 failed) 3441ms
+     × refuses a return reason of "" without calling the API 75ms
+     × refuses a return reason of "too short" without calling the API 250ms
+     × returns with the trimmed reason and shows RETURNED without the Decision section 530ms
+ ❯ src/requests/RequestDetailPage.draft.test.tsx (7 tests | 3 failed) 3394ms
+     × shows Edit and Resubmit to the requester, and neither (nor a Decision section) to the reviewer 1016ms
+     × resubmits and shows SUBMITTED without a page reload 1018ms
+     × shows a 409 on resubmit and loads the request again 1011ms
+TestingLibraryElementError: Unable to find a label with the text of: Title
+ ❯ src/requests/EditRequestPage.test.tsx:117:25
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Return"
+ ❯ src/requests/RequestDetailPage.decision.test.tsx:297:29
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Return"
+ ❯ src/requests/RequestDetailPage.decision.test.tsx:297:29
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Return"
+ ❯ src/requests/RequestDetailPage.decision.test.tsx:314:29
+TestingLibraryElementError: Unable to find role="link" and name "Edit"
+ ❯ src/requests/RequestDetailPage.draft.test.tsx:180:25
+TestingLibraryElementError: Unable to find role="button" and name "Resubmit"
+ ❯ src/requests/RequestDetailPage.draft.test.tsx:203:35
+TestingLibraryElementError: Unable to find role="button" and name "Resubmit"
+ Test Files  3 failed | 8 passed (11)
+      Tests  7 failed | 73 passed (80)
+ ❯ src/requests/RequestDetailPage.draft.test.tsx:222:35

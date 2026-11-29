@@ -1,4 +1,5 @@
 // F-04b: Approve / Reject on the detail page (contract F-04 v2 UI section, AC-04-11, AC-04-12).
+// F-06: a third button Return, with a reason like Reject (D-29, AC-06-11).
 // Shown only to the assigned reviewer of a SUBMITTED request; the API enforces the same rules.
 import { useState } from "react";
 import { ApiError, api, errorMessage } from "../api";
@@ -17,12 +18,15 @@ function toCents(amount: string): number {
   return Number(whole) * 100 + Number(fraction.padEnd(2, "0").slice(0, 2));
 }
 
-type Action = "approve" | "reject";
+type Action = "approve" | "reject" | "return";
 
 function check(action: Action, reason: string, highValue: boolean): string | null {
   if (reason.length > MAX_REASON) return `Reason must be at most ${MAX_REASON} characters`;
   if (action === "reject" && reason.length < MIN_REJECT_REASON) {
     return `A rejection needs a reason of at least ${MIN_REJECT_REASON} characters`;
+  }
+  if (action === "return" && reason.length < MIN_REJECT_REASON) {
+    return `A return needs a reason of at least ${MIN_REJECT_REASON} characters`;
   }
   if (action === "approve" && highValue && reason.length < MIN_REJECT_REASON) return HIGH_VALUE_MESSAGE;
   return null;
@@ -31,12 +35,15 @@ function check(action: Action, reason: string, highValue: boolean): string | nul
 export default function DecisionSection({
   requestId,
   amount,
+  allowReturn = true,
   onDecided,
   onStale,
 }: {
   requestId: string;
   // The request's amount as the API sends it, e.g. "20000.01" (CR-01).
   amount: string;
+  // F-07 (D-37): stage 2 has approve and reject only.
+  allowReturn?: boolean;
   onDecided: (decision: Decision) => void;
   // The API refused (403, 404, 409): the page shows the message and reloads the
   // request, because its status changed (this section may then disappear).
@@ -95,8 +102,8 @@ export default function DecisionSection({
         ) : (
           <p id="decision-reason-hint" className="hint">
             {highValue
-              ? `Required when approving a request over 20,000 THB and when rejecting (${MIN_REJECT_REASON}–${MAX_REASON} characters).`
-              : `Optional when approving. Required when rejecting (${MIN_REJECT_REASON}–${MAX_REASON} characters).`}
+              ? `Required when approving a request over 20,000 THB, and when rejecting or returning (${MIN_REJECT_REASON}–${MAX_REASON} characters).`
+              : `Optional when approving. Required when rejecting or returning (${MIN_REJECT_REASON}–${MAX_REASON} characters).`}
           </p>
         )}
         <div className="actions">
@@ -106,6 +113,11 @@ export default function DecisionSection({
           <button type="button" className="danger" onClick={() => void decide("reject")}>
             Reject
           </button>
+          {allowReturn && (
+            <button type="button" onClick={() => void decide("return")}>
+              Return
+            </button>
+          )}
         </div>
       </fieldset>
       {error && <p role="alert">{error}</p>}

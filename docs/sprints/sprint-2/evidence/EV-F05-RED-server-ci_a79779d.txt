@@ -1,0 +1,62 @@
+CI run 46249774099 (ci-docker.yml, workflow_dispatch) on a79779d, feature/48-drafts-impl
+https://github.com/AlphabetCG/approvalflow/actions/runs/46249774099
+
+drafts.int.test.ts: 18 failed, all on missing behavior (the new routes answer the router's 404).
+Deviation from the contract: T-05-08 was planned as a guard, but before F-05 PATCH /:id and POST /:id/submit
+do not exist, so they answer 404 "Unknown API route", not "Request not found": it failed on the body, i.e. it is red, not a guard.
+
+^[[31m⎯⎯⎯⎯⎯⎯^[[39m^[[1m^[[41m Failed Tests 18 ^[[49m^[[22m^[[31m⎯⎯⎯⎯⎯⎯⎯^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPOST /api/requests/drafts (F-05)^[[2m > ^[[22mstores a valid draft without reviewer or submit time, with one CREATE_DRAFT row
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 201 // Object.is equality^[[39m
+^[[2m Test Files ^[[22m ^[[1m^[[31m1 failed^[[39m^[[22m^[[2m | ^[[22m^[[1m^[[32m17 passed^[[39m^[[22m^[[90m (18)^[[39m
+^[[2m      Tests ^[[22m ^[[1m^[[31m18 failed^[[39m^[[22m^[[2m | ^[[22m^[[1m^[[32m229 passed^[[39m^[[22m^[[90m (247)^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPOST /api/requests/drafts (F-05)^[[2m > ^[[22mlets a reviewer save a draft; no reviewer is picked yet
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 201 // Object.is equality^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPOST /api/requests/drafts (F-05)^[[2m > ^[[22mrejects a draft with amount 0 and stores nothing
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPOST /api/requests/drafts (F-05)^[[2m > ^[[22mrejects a draft with amount over 100,000 and stores nothing
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPOST /api/requests/drafts (F-05)^[[2m > ^[[22mrejects a draft with blank title and stores nothing
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 400 // Object.is equality^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPOST /api/requests/drafts (F-05)^[[2m > ^[[22mignores status, requesterId and reviewerId in the body
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 201 // Object.is equality^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPATCH /api/requests/:id (F-05)^[[2m > ^[[22msaves an edit of my draft, keeps DRAFT and writes no history row
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 201 // Object.is equality^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPATCH /api/requests/:id (F-05)^[[2m > ^[[22mrejects an invalid edit with details and changes nothing
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 201 // Object.is equality^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPATCH /api/requests/:id (F-05)^[[2m > ^[[22mrefuses to edit a request that is not a draft
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 409 // Object.is equality^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mDraft privacy (F-05, D-21)^[[2m > ^[[22manswers 404 with the unknown-id body to anyone but the requester
+^[[31m^[[1mAssertionError^[[22m: expected { error: 'NOT_FOUND', …(1) } to deeply equal { error: 'NOT_FOUND', …(1) }^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPOST /api/requests/:id/submit (F-05)^[[2m > ^[[22msubmits my draft: reviewer assigned, submit time set, SUBMIT row, in the reviewer's queue
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 201 // Object.is equality^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPOST /api/requests/:id/submit (F-05)^[[2m > ^[[22mdoes not count a draft in the round-robin until it is submitted
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 201 // Object.is equality^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPOST /api/requests/:id/submit (F-05)^[[2m > ^[[22mnever lists a draft in a review queue
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 201 // Object.is equality^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPOST /api/requests/:id/submit (F-05)^[[2m > ^[[22mrefuses to submit when nobody in the department can review, keeping the draft
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 201 // Object.is equality^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPOST /api/requests/:id/submit (F-05)^[[2m > ^[[22mrefuses a second submit of the same request
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 201 // Object.is equality^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mPOST /api/requests/:id/submit (F-05)^[[2m > ^[[22mlets only one of two simultaneous submits succeed
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 201 // Object.is equality^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mGET /api/requests/mine with drafts (F-05, D-23)^[[2m > ^[[22mlists drafts first, newest created first, then the rest by submit time
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 201 // Object.is equality^[[39m
+^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[45m integration ^[[49m^[[39m tests/drafts.int.test.ts^[[2m > ^[[22mDrafts need a session (F-05)^[[2m > ^[[22manswers 401 on all three endpoints and stores nothing
+^[[31m^[[1mAssertionError^[[22m: expected 404 to be 201 // Object.is equality^[[39m
+##[error]AssertionError: expected 404 to be 201 // Object.is equality
+##[error]AssertionError: expected 404 to be 201 // Object.is equality
+##[error]AssertionError: expected 404 to be 400 // Object.is equality
+##[error]AssertionError: expected 404 to be 400 // Object.is equality
+##[error]AssertionError: expected 404 to be 400 // Object.is equality
+##[error]AssertionError: expected 404 to be 201 // Object.is equality
+##[error]AssertionError: expected 404 to be 201 // Object.is equality
+##[error]AssertionError: expected 404 to be 201 // Object.is equality
+##[error]AssertionError: expected 404 to be 409 // Object.is equality
+##[error]AssertionError: expected { error: 'NOT_FOUND', …(1) } to deeply equal { error: 'NOT_FOUND', …(1) }
+##[error]AssertionError: expected 404 to be 201 // Object.is equality
+##[error]AssertionError: expected 404 to be 201 // Object.is equality
+##[error]AssertionError: expected 404 to be 201 // Object.is equality
+##[error]AssertionError: expected 404 to be 201 // Object.is equality
+##[error]AssertionError: expected 404 to be 201 // Object.is equality
+##[error]AssertionError: expected 404 to be 201 // Object.is equality
+##[error]AssertionError: expected 404 to be 201 // Object.is equality
+##[error]AssertionError: expected 404 to be 201 // Object.is equality

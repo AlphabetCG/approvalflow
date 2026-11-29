@@ -1,7 +1,9 @@
-// F-03: read requests. "Mine" = requests the user submitted (D-11); one request
+// F-03: read requests. "Mine" = requests the user created (D-11 as revised by D-23); one request
 // is readable by its requester or its assigned reviewer only (D-10, NFR-03).
 import type { PrismaClient } from "@prisma/client";
 import { prisma as defaultDb } from "../db";
+import { requiresSecondApproval } from "./decision-validation";
+import { filterWhere, type RequestFilters } from "./filters";
 
 export interface UserRef {
   id: string;
@@ -15,8 +17,9 @@ export interface RequestListItem {
   category: string;
   amount: string;
   status: string;
-  submittedAt: string;
-  reviewer: UserRef;
+  // F-05: null for a draft (D-19).
+  submittedAt: string | null;
+  reviewer: UserRef | null;
 }
 
 export interface HistoryEntry {
@@ -36,18 +39,29 @@ export interface RequestDetail {
   amount: string;
   description: string;
   status: string;
-  submittedAt: string;
+  // F-05: null for a draft (D-19).
+  submittedAt: string | null;
   requester: UserRef;
-  reviewer: UserRef;
+  reviewer: UserRef | null;
+  // F-07: the stage-2 reviewer once set, and whether the amount needs two approvals (D-02).
+  secondReviewer: UserRef | null;
+  needsSecondApproval: boolean;
   history: HistoryEntry[];
 }
 
 const USER_REF = { select: { id: true, email: true, name: true } } as const;
 
-export async function listMyRequests(userId: string, db: PrismaClient = defaultDb): Promise<RequestListItem[]> {
+// F-08: optional filters, ANDed with the access rule, so they can only narrow the list.
+export async function listMyRequests(
+  userId: string,
+  filters: RequestFilters = {},
+  db: PrismaClient = defaultDb,
+): Promise<RequestListItem[]> {
   const rows = await db.request.findMany({
-    where: { requesterId: userId },
-    orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
+    where: { AND: [{ requesterId: userId }, filterWhere(filters)] },
+    // D-23 (F-05): drafts first by design (no submittedAt), newest created first,
+    // then the rest by submittedAt, newest first.
+    orderBy: [{ submittedAt: { sort: "desc", nulls: "first" } }, { createdAt: "desc" }, { id: "desc" }],
     select: {
       id: true,
       title: true,
@@ -58,7 +72,7 @@ export async function listMyRequests(userId: string, db: PrismaClient = defaultD
       reviewer: USER_REF,
     },
   });
-  return rows.map((r) => ({ ...r, amount: r.amount.toFixed(2), submittedAt: r.submittedAt.toISOString() }));
+  return rows.map((r) => ({ ...r, amount: r.amount.toFixed(2), submittedAt: r.submittedAt?.toISOString() ?? null }));
 }
 
 // Returns null when the request does not exist or the user may not read it.
@@ -69,10 +83,12 @@ export async function findReadableRequest(
   db: PrismaClient = defaultDb,
 ): Promise<RequestDetail | null> {
   const r = await db.request.findFirst({
-    where: { id: requestId, OR: [{ requesterId: userId }, { reviewerId: userId }] },
+    // F-07 (D-35): the second reviewer reads the request too.
+    where: { id: requestId, OR: [{ requesterId: userId }, { reviewerId: userId }, { secondReviewerId: userId }] },
     include: {
       requester: USER_REF,
       reviewer: USER_REF,
+      secondReviewer: USER_REF,
       history: {
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         include: { actor: USER_REF },
@@ -87,9 +103,11 @@ export async function findReadableRequest(
     amount: r.amount.toFixed(2),
     description: r.description,
     status: r.status,
-    submittedAt: r.submittedAt.toISOString(),
+    submittedAt: r.submittedAt?.toISOString() ?? null,
     requester: r.requester,
     reviewer: r.reviewer,
+    secondReviewer: r.secondReviewer,
+    needsSecondApproval: requiresSecondApproval(r.amount),
     history: r.history.map((h) => ({
       id: h.id,
       action: h.action,

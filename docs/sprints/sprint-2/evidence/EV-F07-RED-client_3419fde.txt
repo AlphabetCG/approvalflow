@@ -1,0 +1,14 @@
+ ✓ src/reviews/ReviewQueuePage.test.tsx > ReviewQueuePage (F-04b) > shows one row per waiting request, linking to its detail 419ms
+ ✓ src/reviews/ReviewQueuePage.test.tsx > ReviewQueuePage (F-04b) > says there is nothing to review when the queue is empty 40ms
+ ✓ src/reviews/ReviewQueuePage.test.tsx > ReviewQueuePage (F-04b) > shows the API message when the queue cannot be loaded 44ms
+ × src/reviews/ReviewQueuePage.test.tsx > ReviewQueuePage (F-04b) > shows the stage of each waiting request 104ms
+   → Unable to find an accessible element with the role "columnheader" and name "Stage"
+ × src/requests/RequestDetailPage.second.test.tsx > RequestDetailPage two-stage approval (F-07) > shows the note, the second reviewer and the Decision section to the second reviewer only 1069ms
+   → Unable to find an element with the text: Needs two approvals (above 50,000 THB). This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ × src/requests/RequestDetailPage.second.test.tsx > RequestDetailPage two-stage approval (F-07) > tells the stage-1 reviewer who makes the second approval 679ms
+Received:
+  Request rejected.
+ × src/requests/RequestDetailPage.second.test.tsx > RequestDetailPage two-stage approval (F-07) > shows the D-36 message and keeps the Decision section 483ms
+   → Unable to find an element with the text: Needs two approvals (above 50,000 THB). This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ Test Files  2 failed | 10 passed (12)
+      Tests  4 failed | 73 passed (77)

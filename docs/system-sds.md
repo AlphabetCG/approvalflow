@@ -1,6 +1,6 @@
 # System-Level Software Design Specification
 
-> DRAFT.
+> Version for Deliverable 2 (2026-11-29): matches the code on `staging` after F-05..F-09 (PRs #59–#65).
 
 ## 1. Architecture and stack
 
@@ -12,38 +12,116 @@ Modular monolith in one container:
 
 Why: same stack as Labs 1–4, and it matches the Lab 5 Starter Kit (one image on Cloud Run, Cloud SQL for PostgreSQL).
 
-## 2. Data model (proposal)
+## 2. Data model
 
 | Entity | Key fields | Constraints |
 |---|---|---|
-| User | id, email, passwordHash, role, department | email unique; role in (REQUESTER, REVIEWER, ADMIN) |
+| User | id, email, passwordHash, role, department | email unique; role in (REQUESTER, REVIEWER); ADMIN not built (see SRS §2) |
 | Session | id, userId, expiresAt | stored in the database, not in memory |
-| Request | id, requesterId, reviewerId, title, category, amount, description, status, submittedAt | amount DECIMAL(12,2) > 0; reviewerId ≠ requesterId |
+| Request | id, requesterId, reviewerId, secondReviewerId (F-07), title, category, amount, description, status, submittedAt, createdAt (F-05) | amount DECIMAL(12,2) > 0; reviewerId ≠ requesterId; F-05: reviewerId and submittedAt are NULL exactly when status = DRAFT; F-07: secondReviewerId (nullable) ≠ requesterId, ≠ reviewerId, set when status = SECOND_REVIEW |
 | RequestHistory | id, requestId, actorId, fromStatus, toStatus, action, reason, createdAt | insert only |
 
-_TODO: ER diagram._
+```mermaid
+erDiagram
+  User ||--o{ Session : "has"
+  User ||--o{ Request : "requests (requesterId)"
+  User |o--o{ Request : "reviews stage 1 (reviewerId)"
+  User |o--o{ Request : "reviews stage 2 (secondReviewerId)"
+  User ||--o{ RequestHistory : "acts (actorId)"
+  Request ||--|{ RequestHistory : "history"
+
+  User {
+    string id PK "cuid (D-08)"
+    string email UK "lower case (D-07)"
+    string name
+    string passwordHash "bcrypt (NFR-02)"
+    Role role "REQUESTER | REVIEWER"
+    string department
+    datetime createdAt
+  }
+  Session {
+    string id PK "SHA-256 of the cookie token"
+    string userId FK
+    datetime expiresAt
+    datetime createdAt
+  }
+  Request {
+    string id PK
+    string requesterId FK
+    string reviewerId FK "NULL only for DRAFT"
+    string secondReviewerId FK "set in SECOND_REVIEW (F-07)"
+    string title "1-200"
+    RequestCategory category "D-03"
+    decimal amount "12,2; > 0 and <= 100000 (BR-04)"
+    string description "1-2000"
+    RequestStatus status
+    datetime submittedAt "NULL only for DRAFT"
+    datetime createdAt
+  }
+  RequestHistory {
+    string id PK
+    string requestId FK
+    string actorId FK
+    HistoryAction action
+    RequestStatus fromStatus "NULL for the first row"
+    RequestStatus toStatus
+    string reason "reject / return / approve comment"
+    datetime createdAt
+  }
+```
+
+Enums: `RequestStatus` = `SUBMITTED`, `APPROVED`, `REJECTED`, `DRAFT` (F-05), `RETURNED` (F-06), `SECOND_REVIEW` (F-07). `HistoryAction` = `SUBMIT`, `APPROVE`, `REJECT`, `CREATE_DRAFT` (F-05), `RETURN`, `RESUBMIT` (F-06).
+
+CHECK constraints added by hand (Prisma cannot express them): `Request_amount_range`, `Request_reviewer_not_requester` (F-02), `Request_status_reviewer_submitted` (F-05), `Request_second_reviewer_distinct`, `Request_second_review_has_reviewer` (F-07). Indexes: `Request(reviewerId, status)`, `Request(requesterId)`, `Request(secondReviewerId, status)`, `RequestHistory(requestId, createdAt)`.
 
 ## 3. State machine
 
-| From | Action | To | Who |
-|---|---|---|---|
-| – | submit | SUBMITTED | requester |
-| SUBMITTED | approve | APPROVED | assigned reviewer (not the requester) |
-| SUBMITTED | reject (reason) | REJECTED | assigned reviewer (not the requester) |
-| _Sprint 2:_ SUBMITTED | return (reason) | RETURNED | assigned reviewer |
-| _Sprint 2:_ RETURNED | resubmit | SUBMITTED | requester |
+```mermaid
+stateDiagram-v2
+  [*] --> DRAFT: create draft (F-05)
+  [*] --> SUBMITTED: submit (F-02)
+  DRAFT --> DRAFT: edit
+  DRAFT --> SUBMITTED: submit, reviewer assigned (D-19)
+  SUBMITTED --> APPROVED: approve, amount <= 50,000
+  SUBMITTED --> SECOND_REVIEW: approve, amount > 50,000 (D-02)
+  SUBMITTED --> REJECTED: reject (reason)
+  SUBMITTED --> RETURNED: return (reason, F-06)
+  RETURNED --> RETURNED: edit
+  RETURNED --> SUBMITTED: resubmit, same reviewer (D-30)
+  SECOND_REVIEW --> APPROVED: approve (second reviewer)
+  SECOND_REVIEW --> REJECTED: reject (second reviewer)
+  APPROVED --> [*]
+  REJECTED --> [*]
+```
 
-Any other transition returns 409.
+| From | Action | To | Who | History row |
+|---|---|---|---|---|
+| – | submit (F-02) | SUBMITTED | requester | `SUBMIT` |
+| – | create draft (F-05) | DRAFT | requester | `CREATE_DRAFT` |
+| DRAFT | edit (D-22) | DRAFT | requester | none |
+| DRAFT | submit (reviewer assigned now, D-19) | SUBMITTED | requester | `SUBMIT` |
+| SUBMITTED | approve, amount ≤ 50,000.00 | APPROVED | assigned reviewer, not the requester | `APPROVE` |
+| SUBMITTED | approve, amount > 50,000.00 (D-02), a second reviewer exists | SECOND_REVIEW (second reviewer set, D-35) | assigned reviewer | `APPROVE` |
+| SUBMITTED | reject (reason 10–1000) | REJECTED | assigned reviewer | `REJECT` |
+| SUBMITTED | return (reason 10–1000, D-29) | RETURNED | assigned reviewer | `RETURN` |
+| RETURNED | edit (D-32) | RETURNED | requester | none |
+| RETURNED | resubmit (same reviewer and `submittedAt`, D-30/D-31) | SUBMITTED | requester | `RESUBMIT` |
+| SECOND_REVIEW | approve | APPROVED | second reviewer only (D-37) | `APPROVE` |
+| SECOND_REVIEW | reject (reason) | REJECTED | second reviewer only (D-37) | `REJECT` |
+
+Any other transition returns 409. Approvals above 20,000.00 THB need a comment at every stage (BR-08). Decisions use a conditional update, so of two simultaneous decisions only one is stored (BR-07).
 
 ## 4. Role / permission matrix
 
-| Operation | Requester | Reviewer | Admin |
-|---|---|---|---|
-| Submit request | ✓ | ✓ | – |
-| View own requests | ✓ | ✓ | – |
-| View assigned requests | – | ✓ (assigned only) | – |
-| Approve / reject | – | ✓ (assigned, not own) | – |
-| Manage users (Sprint 2) | – | – | ✓ |
+| Operation | Requester | Reviewer |
+|---|---|---|
+| Submit request | ✓ | ✓ |
+| View own requests | ✓ | ✓ |
+| View assigned requests (stage 1, stage 2, returned) | – | ✓ (assigned or second reviewer only) |
+| Approve / reject / return (F-06) | – | ✓ (assigned, not own) |
+| Save, edit, submit own draft (F-05); edit and resubmit own returned request (F-06) | ✓ | ✓ |
+| Second-stage approve / reject (F-07) | – | ✓ (second reviewer only) |
+| Own decision summary (F-09) | – | ✓ (own decisions only) |
 
 Hiding a button in the UI is not authorization; every rule above is enforced in the API.
 
@@ -52,6 +130,7 @@ Hiding a button in the UI is not authorization; every rule above is enforced in 
 - JSON request/response; errors as `{ "error": "CODE", "message": "..." }`.
 - 400 validation, 401 not signed in, 403 forbidden role, 404 not found or not yours, 409 invalid transition.
 - `/api/health` (liveness) and `/api/ready` (database check) are public.
+- List filters (F-08) are optional query parameters on the existing list endpoints; they are AND-ed with the endpoint's access condition, so they can only narrow a list. Dates in filters are Asia/Bangkok calendar days. Bad values give 400 with per-field `details`.
 
 ## 6. Authentication
 
