@@ -90,6 +90,11 @@ Excluded: real payments, email notifications, self-registration, password recove
 | D-26 | `from`/`to` are inclusive calendar dates in Asia/Bangkok (UTC+7) on `submittedAt`; `from` after `to` is a 400 (see F-08) | Proposed 2026-11-28 (F-08, #51) |
 | D-27 | A request without `submittedAt` (F-05 draft) never matches a date filter (see F-08) | Proposed 2026-11-28 (F-08, #51) |
 | D-28 | Bad filter values give 400 with per-field `details`; empty value = no filter; a repeated parameter is a 400; unknown parameters are ignored (see F-08) | Proposed 2026-11-28 (F-08, #51) |
+| D-29 | Return is a reviewer decision through `decide()`: `POST /api/requests/:id/return`, reason 10–1000 (BR-03), F-04 check order 1–8 (see F-06) | Proposed 2026-11-27 (F-06, #49) |
+| D-30 | A resubmitted request goes back to the same reviewer; no new round-robin pick (see F-06) | Proposed 2026-11-27 (F-06, #49) |
+| D-31 | Resubmit uses `POST /api/requests/:id/submit` from `RETURNED`; keeps reviewer and the original `submittedAt`; history `RESUBMIT` (see F-06) | Proposed 2026-11-27 (F-06, #49) |
+| D-32 | The requester edits a `RETURNED` request with the F-05 `PATCH`; no history row for edits (see F-06) | Proposed 2026-11-27 (F-06, #49) |
+| D-33 | `RETURNED` is not in the queue; the assigned reviewer can still read it; deciding on it gives 409 (see F-06) | Proposed 2026-11-27 (F-06, #49) |
 | D-34 | New status `SECOND_REVIEW`: a stage-1 approval above D-02 moves SUBMITTED → SECOND_REVIEW, the stage-2 approval → APPROVED; a reject at either stage → REJECTED (see F-07) | Proposed 2026-11-28 (F-07, #50) |
 | D-35 | `secondReviewerId` is set at the stage-1 approval by round-robin (D-01) among the department's reviewers, never the requester or the stage-1 reviewer; "last" = the second reviewer of the department's newest SUBMITTED → SECOND_REVIEW history row (see F-07 v1.1) | Proposed 2026-11-28 (F-07, #50) |
 | D-36 | No eligible second reviewer: the stage-1 approval is refused with 409 and nothing changes; reject still works (see F-07) | Proposed 2026-11-28 (F-07, #50) |

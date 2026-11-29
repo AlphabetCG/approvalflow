@@ -33,8 +33,9 @@ _TODO: ER diagram._
 | _Sprint 2 (F-05):_ DRAFT | submit (reviewer assigned now, D-19) | SUBMITTED | requester |
 | SUBMITTED | approve | APPROVED | assigned reviewer (not the requester) |
 | SUBMITTED | reject (reason) | REJECTED | assigned reviewer (not the requester) |
-| _Sprint 2:_ SUBMITTED | return (reason) | RETURNED | assigned reviewer |
-| _Sprint 2:_ RETURNED | resubmit | SUBMITTED | requester |
+| _Sprint 2 (F-06):_ SUBMITTED | return (reason 10–1000, D-29) | RETURNED | assigned reviewer (not the requester) |
+| _Sprint 2 (F-06):_ RETURNED | edit (no history row, D-32) | RETURNED | requester |
+| _Sprint 2 (F-06):_ RETURNED | resubmit (same reviewer, D-30/D-31) | SUBMITTED | requester |
 | _Sprint 2 (F-07):_ SUBMITTED | approve, amount > 50,000.00 (D-02) | SECOND_REVIEW (second reviewer assigned, D-35) | stage-1 reviewer |
 | _Sprint 2 (F-07):_ SECOND_REVIEW | approve | APPROVED | second reviewer only (D-37) |
 | _Sprint 2 (F-07):_ SECOND_REVIEW | reject (reason) | REJECTED | second reviewer only (D-37) |
@@ -48,8 +49,8 @@ Any other transition returns 409.
 | Submit request | ✓ | ✓ | – |
 | View own requests | ✓ | ✓ | – |
 | View assigned requests | – | ✓ (assigned only) | – |
-| Approve / reject | – | ✓ (assigned, not own) | – |
-| Save, edit, submit own draft (F-05) | ✓ | ✓ | – |
+| Approve / reject / return (F-06) | – | ✓ (assigned, not own) | – |
+| Save, edit, submit own draft (F-05); edit and resubmit own returned request (F-06) | ✓ | ✓ | – |
 | Second-stage approve / reject (F-07) | – | ✓ (second reviewer only) | – |
 | Own decision summary (F-09) | – | ✓ (own decisions only) | – |
 | Manage users (Sprint 2) | – | – | ✓ |
