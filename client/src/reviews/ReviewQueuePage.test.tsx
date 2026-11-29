@@ -75,4 +75,28 @@ describe("ReviewQueuePage (F-04b)", () => {
     renderPage();
     expect(await screen.findByRole("alert")).toHaveTextContent("Unexpected server error");
   });
+
+  // T-07-14 (AC-07-9, F-07): the Stage column tells first and second approvals apart.
+  it("shows the stage of each waiting request", async () => {
+    const item = {
+      category: "EQUIPMENT",
+      amount: "60000.00",
+      submittedAt: "2026-11-11T09:00:00.000Z",
+      requester: { id: "u1", email: "anan@example.com", name: "Anan" },
+    };
+    mockFetch(
+      json(200, {
+        requests: [
+          { ...item, id: "r1", title: "Oscilloscope", stage: 2 },
+          { ...item, id: "r2", title: "Soldering station", stage: 1 },
+        ],
+      }),
+    );
+    renderPage();
+
+    const rows = await screen.findAllByRole("row");
+    expect(within(rows[0]).getByRole("columnheader", { name: "Stage" })).toBeInTheDocument();
+    expect(within(rows[1]).getByRole("cell", { name: "2" })).toBeInTheDocument();
+    expect(within(rows[2]).getByRole("cell", { name: "1" })).toBeInTheDocument();
+  });
 });
