@@ -90,6 +90,9 @@ describe("RequestDetailPage two-stage approval (F-07)", () => {
     // F-06 + F-07 (D-37): stage 2 has approve and reject only.
     expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Return" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Comment or reason")).toHaveAccessibleDescription(
+      "Required when approving a request over 20,000 THB, and when rejecting (10–1000 characters).",
+    );
     view.unmount();
 
     for (const user of [chai, anan]) {

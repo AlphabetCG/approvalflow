@@ -55,6 +55,8 @@ export default function DecisionSection({
   const [error, setError] = useState<string | null>(null);
   const [deciding, setDeciding] = useState(false);
   const highValue = toCents(amount) > HIGH_VALUE_LIMIT_CENTS;
+  // F-07 (D-37): at stage 2 there is no Return, so the hint does not mention it.
+  const needReason = allowReturn ? "rejecting or returning" : "rejecting";
 
   async function decide(action: Action) {
     if (deciding) return;
@@ -102,8 +104,8 @@ export default function DecisionSection({
         ) : (
           <p id="decision-reason-hint" className="hint">
             {highValue
-              ? `Required when approving a request over 20,000 THB, and when rejecting or returning (${MIN_REJECT_REASON}–${MAX_REASON} characters).`
-              : `Optional when approving. Required when rejecting or returning (${MIN_REJECT_REASON}–${MAX_REASON} characters).`}
+              ? `Required when approving a request over 20,000 THB, and when ${needReason} (${MIN_REJECT_REASON}–${MAX_REASON} characters).`
+              : `Optional when approving. Required when ${needReason} (${MIN_REJECT_REASON}–${MAX_REASON} characters).`}
           </p>
         )}
         <div className="actions">
