@@ -21,7 +21,8 @@ const validBody = {
 };
 
 const NOT_FOUND = { error: "NOT_FOUND", message: "Request not found" };
-const ONLY_DRAFT = { error: "CONFLICT", message: "Only a draft can be edited" };
+// F-06 (D-32) revised the message when RETURNED became editable.
+const ONLY_DRAFT = { error: "CONFLICT", message: "Only a draft or a returned request can be edited" };
 
 async function signedIn(user: TestUser) {
   const agent = request.agent(app);

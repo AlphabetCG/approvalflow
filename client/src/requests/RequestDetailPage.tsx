@@ -1,6 +1,7 @@
 // F-03: one request with its history (contract UI section, AC-03-3 to AC-03-5, AC-03-7).
 // F-04b: the assigned reviewer of a SUBMITTED request gets the Decision section (F-04 v2, AC-04-11, AC-04-12).
 // F-05: the requester of a DRAFT gets Edit and Submit request (F-05 v2, AC-05-12).
+// F-06: the requester of a RETURNED request gets Edit and Resubmit (F-06 v1.1, AC-06-11).
 // F-07: above 50,000 THB a second reviewer approves in SECOND_REVIEW (F-07 v1.1, AC-07-9).
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
@@ -87,15 +88,17 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
   const canDecide =
     (r.status === "SUBMITTED" && r.reviewer?.id === currentUserId) ||
     (r.status === "SECOND_REVIEW" && r.secondReviewer?.id === currentUserId);
-  // F-05 (D-21): only the requester may edit or submit their draft; the API checks it again.
-  const isOwnDraft = r.status === "DRAFT" && r.requester.id === currentUserId;
+  // F-05 (D-21) / F-06 (D-32): only the requester may edit or (re)submit; the API checks it again.
+  const isOwnEditable = (r.status === "DRAFT" || r.status === "RETURNED") && r.requester.id === currentUserId;
+  const resubmit = r.status === "RETURNED";
 
   async function submitDraft() {
     if (submitting) return;
     setSubmitting(true);
     try {
       const s = await api<SubmittedDraft>(`/api/requests/${encodeURIComponent(r.id)}/submit`, { method: "POST", body: {} });
-      setNotice({ kind: "success", text: `Request submitted. Status: ${s.status}. Reviewer: ${s.reviewer?.email}.` });
+      const verb = resubmit ? "resubmitted" : "submitted";
+      setNotice({ kind: "success", text: `Request ${verb}. Status: ${s.status}. Reviewer: ${s.reviewer?.email}.` });
       // Load the request again for the reviewer's name, the submit time and the new history row.
       setReloads((n) => n + 1);
     } catch (err) {
@@ -111,12 +114,11 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
       kind: "loaded",
       request: { ...r, status: d.status, secondReviewer, history: [...r.history, d.decision] },
     });
+    const done: Record<string, string> = { APPROVED: "approved", REJECTED: "rejected", RETURNED: "returned" };
     const text =
       d.status === "SECOND_REVIEW"
         ? `Approved at stage 1. Sent to ${secondReviewer?.name ?? "another reviewer"} for the second approval.`
-        : d.status === "APPROVED"
-          ? "Request approved."
-          : "Request rejected.";
+        : `Request ${done[d.status] ?? d.status}.`;
     setNotice({ kind: "success", text });
   }
 
@@ -164,15 +166,21 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
           <dd className="description">{r.description}</dd>
         </dl>
       </section>
-      {isOwnDraft && (
+      {isOwnEditable && (
         <div className="actions">
           <Link to={`/requests/${r.id}/edit`}>Edit</Link>
           <button type="button" disabled={submitting} onClick={() => void submitDraft()}>
-            Submit request
+            {resubmit ? "Resubmit" : "Submit request"}
           </button>
         </div>
       )}
-      {canDecide && <DecisionSection requestId={r.id} amount={r.amount} onDecided={applyDecision} onStale={refused} />}
+      {canDecide && <DecisionSection
+          requestId={r.id}
+          amount={r.amount}
+          allowReturn={r.status === "SUBMITTED"}
+          onDecided={applyDecision}
+          onStale={refused}
+        />}
       <section aria-labelledby="history-heading">
         <h2 id="history-heading">History</h2>
         <ol className="history">

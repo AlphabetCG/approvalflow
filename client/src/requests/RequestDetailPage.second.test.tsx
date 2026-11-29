@@ -87,6 +87,9 @@ describe("RequestDetailPage two-stage approval (F-07)", () => {
     );
     expect(screen.getByText("SECOND_REVIEW")).toBeInTheDocument();
     expect(decision()).toBeInTheDocument();
+    // F-06 + F-07 (D-37): stage 2 has approve and reject only.
+    expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Return" })).not.toBeInTheDocument();
     view.unmount();
 
     for (const user of [chai, anan]) {

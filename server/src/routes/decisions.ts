@@ -1,4 +1,4 @@
-// F-04: POST /api/requests/:id/approve and /api/requests/:id/reject
+// F-04: POST /api/requests/:id/approve and /api/requests/:id/reject. F-06: /return (D-29).
 import { Router, type RequestHandler } from "express";
 import { requireRole } from "../auth/middleware";
 import { badRequest } from "../http";
@@ -20,3 +20,4 @@ const handle =
 
 decisionsRouter.post("/:id/approve", requireRole("REVIEWER"), handle("APPROVE"));
 decisionsRouter.post("/:id/reject", requireRole("REVIEWER"), handle("REJECT"));
+decisionsRouter.post("/:id/return", requireRole("REVIEWER"), handle("RETURN"));

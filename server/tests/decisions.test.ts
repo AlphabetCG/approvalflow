@@ -85,6 +85,37 @@ describe("requiresApproveComment (CR-01)", () => {
   });
 });
 
+// F-06 (contract docs/sprints/sprint-2/F-06.md v1.1, D-29).
+describe("nextStatus: return (F-06)", () => {
+  // T-06-01 (AC-06-1, AC-06-4)
+  it.each([
+    ["SUBMITTED", "RETURN", "RETURNED"],
+    ["RETURNED", "APPROVE", null],
+    ["RETURNED", "REJECT", null],
+    ["RETURNED", "RETURN", null],
+    ["APPROVED", "RETURN", null],
+  ] as const)("%s + %s -> %s", (from, action, to) => {
+    expect(nextStatus(from, action)).toBe(to);
+  });
+});
+
+describe("validateDecision: return (F-06, BR-03)", () => {
+  const SHORT = "A return needs a reason of at least 10 characters";
+  // T-06-02 (AC-06-2)
+  it.each([
+    ["no body", undefined, SHORT],
+    ["a blank reason", { reason: "   " }, SHORT],
+    ["9 characters", { reason: "123456789" }, SHORT],
+    ["1001 characters", { reason: "x".repeat(1001) }, "Reason must be at most 1000 characters"],
+  ])("refuses %s", (_name, body, message) => {
+    expect(validateDecision("RETURN", body)).toEqual({ ok: false, errors: [{ field: "reason", message }] });
+  });
+
+  it("accepts 10 characters and trims the reason", () => {
+    expect(validateDecision("RETURN", { reason: "  1234567890  " })).toEqual({ ok: true, reason: "1234567890" });
+  });
+});
+
 // T-07-01 (AC-07-1, AC-07-2, D-02) — F-07: the second-stage threshold is exact on Decimal values.
 describe("requiresSecondApproval (F-07)", () => {
   it.each([

@@ -129,7 +129,7 @@ describe("GET /api/requests/mine with filters (F-08)", () => {
 
   // T-08-06 (AC-08-5, D-28)
   it.each([
-    ["status=PAID", "status", "Status must be one of: SUBMITTED, APPROVED, REJECTED, DRAFT, SECOND_REVIEW"],
+    ["status=PAID", "status", "Status must be one of: SUBMITTED, APPROVED, REJECTED, DRAFT, RETURNED, SECOND_REVIEW"],
     ["category=travel", "category", "Category must be one of: TRAVEL, SUPPLIES, EQUIPMENT, TRAINING, OTHER"],
     ["from=2026-02-30", "from", "From must be a date (YYYY-MM-DD)"],
     ["to=20-11-2026", "to", "To must be a date (YYYY-MM-DD)"],

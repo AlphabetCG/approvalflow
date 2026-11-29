@@ -1,8 +1,8 @@
 // Response shapes of the request API (contracts F-02 and F-03).
 
-// F-08: the statuses the API can return, for the Status filter. F-05 adds DRAFT and
-// F-06 RETURNED here when their migrations land (server: the RequestStatus enum).
-export const REQUEST_STATUSES = ["SUBMITTED", "APPROVED", "REJECTED", "DRAFT", "SECOND_REVIEW"] as const;
+// F-08: the statuses the API can return, for the Status filter: DRAFT (F-05),
+// RETURNED (F-06) and SECOND_REVIEW (F-07) included (server: the RequestStatus enum).
+export const REQUEST_STATUSES = ["SUBMITTED", "APPROVED", "REJECTED", "DRAFT", "RETURNED", "SECOND_REVIEW"] as const;
 
 export interface UserRef {
   id: string;

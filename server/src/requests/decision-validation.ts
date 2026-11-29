@@ -1,5 +1,6 @@
 // F-04 decision body checks (BR-03, D-14): reject needs a reason of 10–1000
 // characters; approve takes an optional comment of up to 1000. Both trimmed.
+// F-06 (D-29): return needs a reason like reject, with its own message.
 // CR-01 (BR-08, D-17): approving more than 20,000 THB needs a comment too. That
 // rule needs the stored amount, so decide() applies it after the access checks.
 import type { Prisma } from "@prisma/client";
@@ -43,6 +44,9 @@ export function validateDecision(action: DecisionAction, body: unknown): Decisio
   if (reason.length > MAX_REASON) return fail(`Reason must be at most ${MAX_REASON} characters`);
   if (action === "REJECT" && reason.length < MIN_REJECT_REASON) {
     return fail(`A rejection needs a reason of at least ${MIN_REJECT_REASON} characters`);
+  }
+  if (action === "RETURN" && reason.length < MIN_REJECT_REASON) {
+    return fail(`A return needs a reason of at least ${MIN_REJECT_REASON} characters`);
   }
   return { ok: true, reason: reason === "" ? null : reason };
 }
