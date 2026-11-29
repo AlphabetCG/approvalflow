@@ -129,7 +129,7 @@ describe("GET /api/requests/mine with filters (F-08)", () => {
 
   // T-08-06 (AC-08-5, D-28)
   it.each([
-    ["status=PAID", "status", "Status must be one of: SUBMITTED, APPROVED, REJECTED"],
+    ["status=PAID", "status", "Status must be one of: SUBMITTED, APPROVED, REJECTED, DRAFT"],
     ["category=travel", "category", "Category must be one of: TRAVEL, SUPPLIES, EQUIPMENT, TRAINING, OTHER"],
     ["from=2026-02-30", "from", "From must be a date (YYYY-MM-DD)"],
     ["to=20-11-2026", "to", "To must be a date (YYYY-MM-DD)"],
@@ -161,6 +161,20 @@ describe("GET /api/requests/mine with filters (F-08)", () => {
 
     expect(res.status).toBe(200);
     expect(ids(res)).toEqual([mine.id]);
+  });
+
+  // T-08-11 (AC-08-8, D-27) — needs F-05's DRAFT: a draft has no submittedAt.
+  it("filters drafts by status and category, and never by date", async () => {
+    const agent = await signedIn(a);
+    const draft = await agent
+      .post("/api/requests/drafts")
+      .send({ title: "Draft travel", category: "TRAVEL", amount: 300, description: "Not submitted yet" });
+    expect(draft.status).toBe(201);
+    const submitted = await makeRequest(a, reviewer, { category: "TRAVEL", submittedAt: bkk("2026-11-12T09:00:00") });
+
+    expect(ids(await agent.get("/api/requests/mine?status=DRAFT"))).toEqual([draft.body.id]);
+    expect(ids(await agent.get("/api/requests/mine?category=TRAVEL"))).toEqual([draft.body.id, submitted.id]);
+    expect(ids(await agent.get("/api/requests/mine?category=TRAVEL&from=2026-01-01"))).toEqual([submitted.id]);
   });
 });
 

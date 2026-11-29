@@ -2,7 +2,7 @@
 
 // F-08: the statuses the API can return, for the Status filter. F-05 adds DRAFT and
 // F-06 RETURNED here when their migrations land (server: the RequestStatus enum).
-export const REQUEST_STATUSES = ["SUBMITTED", "APPROVED", "REJECTED"] as const;
+export const REQUEST_STATUSES = ["SUBMITTED", "APPROVED", "REJECTED", "DRAFT"] as const;
 
 export interface UserRef {
   id: string;
@@ -16,8 +16,9 @@ export interface RequestListItem {
   category: string;
   amount: string;
   status: string;
-  submittedAt: string;
-  reviewer: UserRef;
+  // F-05: null for a draft (D-19).
+  submittedAt: string | null;
+  reviewer: UserRef | null;
 }
 
 export interface HistoryEntry {
@@ -37,9 +38,10 @@ export interface RequestDetail {
   amount: string;
   description: string;
   status: string;
-  submittedAt: string;
+  // F-05: null for a draft (D-19).
+  submittedAt: string | null;
   requester: UserRef;
-  reviewer: UserRef;
+  reviewer: UserRef | null;
   history: HistoryEntry[];
 }
 

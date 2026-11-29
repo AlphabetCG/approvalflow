@@ -90,3 +90,35 @@ describe("MyRequestsPage (F-03)", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });
+
+// F-05 (contract docs/sprints/sprint-2/F-05.md v2, D-23).
+describe("MyRequestsPage drafts (F-05)", () => {
+  // T-05-23 (AC-05-10)
+  it("shows a draft row without reviewer or submit time", async () => {
+    mockFetch(
+      json(200, {
+        requests: [
+          {
+            id: "d1",
+            title: "Draft travel",
+            category: "TRAVEL",
+            amount: "300.00",
+            status: "DRAFT",
+            submittedAt: null,
+            reviewer: null,
+          },
+          twoRequests.requests[0],
+        ],
+      }),
+    );
+    renderPage();
+
+    const rows = await screen.findAllByRole("row");
+    expect(rows).toHaveLength(3);
+    expect(within(rows[1]).getByRole("link", { name: "Draft travel" })).toHaveAttribute("href", "/requests/d1");
+    expect(rows[1]).toHaveTextContent("DRAFT");
+    expect(rows[1]).toHaveTextContent("Not submitted");
+    expect(rows[1]).toHaveTextContent("—");
+    expect(rows[2]).toHaveTextContent("Chai");
+  });
+});
