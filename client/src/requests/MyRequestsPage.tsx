@@ -47,9 +47,14 @@ export default function MyRequestsPage() {
                     <span className={`status status-${r.status.toLowerCase()}`}>{r.status}</span>
                   </td>
                   <td>
-                    <time dateTime={r.submittedAt}>{formatDateTime(r.submittedAt)}</time>
+                    {/* F-05: a draft has no submit time and no reviewer yet (D-19). */}
+                    {r.submittedAt ? (
+                      <time dateTime={r.submittedAt}>{formatDateTime(r.submittedAt)}</time>
+                    ) : (
+                      "Not submitted"
+                    )}
                   </td>
-                  <td>{r.reviewer.name}</td>
+                  <td>{r.reviewer?.name ?? "—"}</td>
                 </tr>
               ))}
             </tbody>

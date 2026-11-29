@@ -1,4 +1,4 @@
-// F-03: read requests. "Mine" = requests the user submitted (D-11); one request
+// F-03: read requests. "Mine" = requests the user created (D-11 as revised by D-23); one request
 // is readable by its requester or its assigned reviewer only (D-10, NFR-03).
 import type { PrismaClient } from "@prisma/client";
 import { prisma as defaultDb } from "../db";
@@ -16,8 +16,9 @@ export interface RequestListItem {
   category: string;
   amount: string;
   status: string;
-  submittedAt: string;
-  reviewer: UserRef;
+  // F-05: null for a draft (D-19).
+  submittedAt: string | null;
+  reviewer: UserRef | null;
 }
 
 export interface HistoryEntry {
@@ -37,9 +38,10 @@ export interface RequestDetail {
   amount: string;
   description: string;
   status: string;
-  submittedAt: string;
+  // F-05: null for a draft (D-19).
+  submittedAt: string | null;
   requester: UserRef;
-  reviewer: UserRef;
+  reviewer: UserRef | null;
   history: HistoryEntry[];
 }
 
@@ -53,7 +55,9 @@ export async function listMyRequests(
 ): Promise<RequestListItem[]> {
   const rows = await db.request.findMany({
     where: { AND: [{ requesterId: userId }, filterWhere(filters)] },
-    orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
+    // D-23 (F-05): drafts first by design (no submittedAt), newest created first,
+    // then the rest by submittedAt, newest first.
+    orderBy: [{ submittedAt: { sort: "desc", nulls: "first" } }, { createdAt: "desc" }, { id: "desc" }],
     select: {
       id: true,
       title: true,
@@ -64,7 +68,7 @@ export async function listMyRequests(
       reviewer: USER_REF,
     },
   });
-  return rows.map((r) => ({ ...r, amount: r.amount.toFixed(2), submittedAt: r.submittedAt.toISOString() }));
+  return rows.map((r) => ({ ...r, amount: r.amount.toFixed(2), submittedAt: r.submittedAt?.toISOString() ?? null }));
 }
 
 // Returns null when the request does not exist or the user may not read it.
@@ -93,7 +97,7 @@ export async function findReadableRequest(
     amount: r.amount.toFixed(2),
     description: r.description,
     status: r.status,
-    submittedAt: r.submittedAt.toISOString(),
+    submittedAt: r.submittedAt?.toISOString() ?? null,
     requester: r.requester,
     reviewer: r.reviewer,
     history: r.history.map((h) => ({

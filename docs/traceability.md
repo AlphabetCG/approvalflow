@@ -60,12 +60,12 @@ Requirement → feature → sprint → acceptance criterion → planned test →
 | BR-03 | F-04 | 1 | AC-04-3, AC-04-4, AC-04-11 | E2E-02 | `e2e/tests/sprint1.spec.ts` (reject journey) | PASS (E2E) | ce29a4e |
 | NFR-03 | F-03, F-04 | 1 | AC-03-4, AC-04-7, AC-04-10 | E2E-03 | `e2e/tests/sprint1.spec.ts` (access restrictions) | PASS (E2E) | ce29a4e |
 | FR-01 | F-01 | 1 | AC-01-5, AC-01-9 | E2E-04 | `e2e/tests/sprint1.spec.ts` (sign out) | PASS (E2E) | ce29a4e |
-| FR-08 | F-05 | 2 | AC-05-1, AC-05-2 | T-05-02, T-05-03, T-05-04, T-05-16 | `server/tests/drafts.int.test.ts` | PLANNED (F-05 v1 contract) | – |
-| FR-08, BR-05 | F-05 | 2 | AC-05-3, AC-05-4 | T-05-01, T-05-05, T-05-06, T-05-07 | `server/tests/drafts.test.ts`, `server/tests/drafts.int.test.ts` | PLANNED (F-05 v1 contract) | – |
-| NFR-03 | F-05 | 2 | AC-05-5, AC-05-7, AC-05-11 | T-05-08, T-05-11, T-05-15 | `server/tests/drafts.int.test.ts` | PLANNED (F-05 v1 contract) | – |
-| FR-03, FR-07, BR-07 | F-05 | 2 | AC-05-6, AC-05-8, AC-05-9 | T-05-09, T-05-10, T-05-12, T-05-13 | `server/tests/drafts.int.test.ts` | PLANNED (F-05 v1 contract) | – |
-| FR-04, FR-08 | F-05 | 2 | AC-05-10, AC-05-12 | T-05-14, T-05-17..T-05-23 | `server/tests/drafts.int.test.ts`; `client/src/requests/NewRequestPage.test.tsx`, `RequestDetailPage.draft.test.tsx`, `EditRequestPage.test.tsx`, `MyRequestsPage.test.tsx` | PLANNED (F-05 v2 contract) | – |
-| FR-08, NFR-03 | F-05 | 2 | AC-05-1, AC-05-3, AC-05-5, AC-05-6, AC-05-12 | E2E-05 | `e2e/tests/sprint2.spec.ts` (draft journey) | PLANNED (F-05 v2 contract) | – |
+| FR-08 | F-05 | 2 | AC-05-1, AC-05-2 | T-05-02, T-05-03, T-05-04, T-05-16 | `server/tests/drafts.int.test.ts` | T-05-02..04 FAIL on `a79779d` (RED, CI 46249774099); PASS on `377afcb` (CI 46250296529); T-05-16 with the code, PASS on `377afcb` | 377afcb |
+| FR-08, BR-05 | F-05 | 2 | AC-05-3, AC-05-4 | T-05-01, T-05-05, T-05-06, T-05-07 | `server/tests/drafts.test.ts`, `server/tests/drafts.int.test.ts` | T-05-05..07 FAIL on `a79779d` (RED, CI 46249774099); PASS on `377afcb` (CI 46250296529); T-05-01 (unit) with the code, PASS | 377afcb |
+| NFR-03 | F-05 | 2 | AC-05-5, AC-05-7, AC-05-11 | T-05-08, T-05-11, T-05-15 | `server/tests/drafts.int.test.ts` | FAIL on `a79779d` (RED, CI 46249774099); PASS on `377afcb` (CI 46250296529) (T-05-08 planned as a guard, was red: see EV-F05-RED-server) | 377afcb |
+| FR-03, FR-07, BR-07 | F-05 | 2 | AC-05-6, AC-05-8, AC-05-9 | T-05-09, T-05-10, T-05-12, T-05-13 | `server/tests/drafts.int.test.ts` | FAIL on `a79779d` (RED, CI 46249774099); PASS on `377afcb` (CI 46250296529) | 377afcb |
+| FR-04, FR-08 | F-05 | 2 | AC-05-10, AC-05-12 | T-05-14, T-05-17..T-05-23 | `server/tests/drafts.int.test.ts`; `client/src/requests/NewRequestPage.test.tsx`, `RequestDetailPage.draft.test.tsx`, `EditRequestPage.test.tsx`, `MyRequestsPage.test.tsx` | T-05-14 FAIL on `a79779d` (RED, CI 46249774099); PASS on `377afcb` (CI 46250296529); T-05-17..23 10 FAIL on `a79779d` (RED, local), PASS on `377afcb` | 377afcb |
+| FR-08, NFR-03 | F-05 | 2 | AC-05-1, AC-05-3, AC-05-5, AC-05-6, AC-05-12 | E2E-05 | `e2e/tests/sprint2.spec.ts` (draft journey) | PASS on `377afcb` (CI 46250296529, E2E 5/5) | 377afcb |
 | FR-09, BR-03 | F-06 | 2 | AC-06-1, AC-06-2 | T-06-01, T-06-02, T-06-03, T-06-04 | `server/tests/decisions.test.ts`, `server/tests/return.int.test.ts` | PLANNED (F-06 v1 contract) | – |
 | NFR-03, BR-01, BR-02, BR-07 | F-06 | 2 | AC-06-3, AC-06-4, AC-06-5, AC-06-8 | T-06-05, T-06-06, T-06-07, T-06-08, T-06-11 | `server/tests/return.int.test.ts` | PLANNED (F-06 v1 contract) | – |
 | FR-09, BR-05, FR-07 | F-06 | 2 | AC-06-6, AC-06-7, AC-06-9 | T-06-09, T-06-10, T-06-12 | `server/tests/return.int.test.ts` | PLANNED (F-06 v1 contract) | – |
@@ -75,7 +75,7 @@ Requirement → feature → sprint → acceptance criterion → planned test →
 | FR-11 | F-08 | 2 | AC-08-1..AC-08-5 | T-08-01..T-08-06 | `server/tests/filters.test.ts` (parseRequestFilters), `server/tests/filters.int.test.ts` (/mine with filters) | T-08-02..06 FAIL on `c4b5edd` (RED, CI 46153824500); PASS on `14ad815` (unit, API + DB) | 14ad815 |
 | FR-11, NFR-03 | F-08 | 2 | AC-08-6, AC-08-9 | T-08-07, T-08-10 | `server/tests/filters.int.test.ts` (never another user's request; 401 / 403) | PASS before and after (guard) | 14ad815 |
 | FR-11, FR-05 | F-08 | 2 | AC-08-7 | T-08-08, T-08-09 | `server/tests/filters.int.test.ts` (/queue with filters) | FAIL on `c4b5edd` (RED); PASS on `14ad815` (API + DB) | 14ad815 |
-| FR-11, FR-08 | F-08 | 2 | AC-08-8 | T-08-11 | `server/tests/filters.int.test.ts` (after F-05) | PLANNED (needs F-05 `DRAFT` on `staging`) | – |
+| FR-11, FR-08 | F-08 | 2 | AC-08-8 | T-08-11 | `server/tests/filters.int.test.ts` (draft by status/category, never by date) | Added with F-05 (#63); PASS on `377afcb` (CI 46250296529) | 377afcb |
 | FR-11 | F-08 | 2 | AC-08-10 | T-08-12..T-08-17 | `client/src/requests/MyRequestsPage.filters.test.tsx` (My requests and Review queue filters) | 6 FAIL on `c4b5edd` (RED); PASS on `14ad815` (component); F-03 empty text PASS before and after | 14ad815 |
 | FR-10 | F-07 | 2 | AC-07-1, AC-07-2 | T-07-01, T-07-03, T-07-04, T-07-05 | `server/tests/decisions.test.ts`, `server/tests/second-review.int.test.ts` | PLANNED (F-07 v1 contract) | – |
 | FR-10, FR-05 | F-07 | 2 | AC-07-3, AC-07-4 | T-07-02, T-07-06, T-07-07 | `server/tests/decisions.test.ts`, `server/tests/second-review.int.test.ts` | PLANNED (F-07 v1 contract) | – |

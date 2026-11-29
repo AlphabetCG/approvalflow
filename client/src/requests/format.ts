@@ -11,5 +11,10 @@ export const formatDateTime = (iso: string) => dateFormat.format(new Date(iso));
 
 export const categoryLabel = (value: string) => CATEGORIES.find((c) => c.value === value)?.label ?? value;
 
-const ACTION_LABELS: Record<string, string> = { SUBMIT: "Submitted", APPROVE: "Approved", REJECT: "Rejected" };
+const ACTION_LABELS: Record<string, string> = {
+  CREATE_DRAFT: "Created as draft", // F-05
+  SUBMIT: "Submitted",
+  APPROVE: "Approved",
+  REJECT: "Rejected",
+};
 export const actionLabel = (action: string) => ACTION_LABELS[action] ?? action;
