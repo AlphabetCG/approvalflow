@@ -51,7 +51,8 @@ export async function listQueue(
     orderBy: [{ submittedAt: "asc" }, { id: "asc" }],
     select: { id: true, title: true, category: true, amount: true, submittedAt: true, requester: USER_REF },
   });
-  return rows.map((r) => ({ ...r, amount: r.amount.toFixed(2), submittedAt: r.submittedAt.toISOString() }));
+  // Only SUBMITTED rows are listed, and they always have submittedAt (F-05 CHECK).
+  return rows.map((r) => ({ ...r, amount: r.amount.toFixed(2), submittedAt: r.submittedAt!.toISOString() }));
 }
 
 // Checks 4–8 of the contract (F-04 v4), in order. The status update is conditional

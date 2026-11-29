@@ -215,7 +215,7 @@ describe("seedDemoRequests", () => {
     const requests = await prisma.request.findMany({ include: { requester: true, reviewer: true, history: true } });
     expect(requests).toHaveLength(first.created);
     for (const r of requests) {
-      expect(r.reviewer.department).toBe(r.requester.department);
+      expect(r.reviewer?.department).toBe(r.requester.department);
       expect(r.reviewerId).not.toBe(r.requesterId);
       expect(r.status).toBe("SUBMITTED");
       expect(r.history).toHaveLength(1);

@@ -1,11 +1,17 @@
 // F-03: one request with its history (contract UI section, AC-03-3 to AC-03-5, AC-03-7).
 // F-04b: the assigned reviewer of a SUBMITTED request gets the Decision section (F-04 v2, AC-04-11, AC-04-12).
+// F-05: the requester of a DRAFT gets Edit and Submit request (F-05 v2, AC-05-12).
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { ApiError, api, errorMessage } from "../api";
 import DecisionSection from "./DecisionSection";
 import { actionLabel, categoryLabel, formatAmount, formatDateTime } from "./format";
 import type { Decision, RequestDetail, UserRef } from "./types";
+
+interface SubmittedDraft {
+  status: string;
+  reviewer: { id: string; email: string } | null;
+}
 
 type State =
   | { kind: "loading" }
@@ -24,14 +30,18 @@ const reasonLabel = (action: string) => (action === "APPROVE" ? "Comment" : "Rea
 // currentUserId: the signed-in user, to decide whether the Decision section shows (F-04b).
 export default function RequestDetailPage({ currentUserId }: { currentUserId: string }) {
   const { id = "" } = useParams();
+  const location = useLocation();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [notice, setNotice] = useState<Notice>(null);
-  // Bumped to load the request again after the API refused a decision.
+  // Bumped to load the request again after the API refused a decision or a submit.
   const [reloads, setReloads] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
 
+  // A page that navigated here can pass a notice, e.g. "Draft saved." (F-05).
   useEffect(() => {
-    setNotice(null);
-  }, [id]);
+    const text = (location.state as { notice?: string } | null)?.notice;
+    setNotice(text ? { kind: "success", text } : null);
+  }, [id, location.key, location.state]);
 
   useEffect(() => {
     let active = true;
@@ -72,7 +82,24 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
   }
 
   const r = state.request;
-  const canDecide = r.status === "SUBMITTED" && r.reviewer.id === currentUserId;
+  const canDecide = r.status === "SUBMITTED" && r.reviewer?.id === currentUserId;
+  // F-05 (D-21): only the requester may edit or submit their draft; the API checks it again.
+  const isOwnDraft = r.status === "DRAFT" && r.requester.id === currentUserId;
+
+  async function submitDraft() {
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      const s = await api<SubmittedDraft>(`/api/requests/${encodeURIComponent(r.id)}/submit`, { method: "POST", body: {} });
+      setNotice({ kind: "success", text: `Request submitted. Status: ${s.status}. Reviewer: ${s.reviewer?.email}.` });
+      // Load the request again for the reviewer's name, the submit time and the new history row.
+      setReloads((n) => n + 1);
+    } catch (err) {
+      refused(errorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   function applyDecision(d: Decision) {
     setState({ kind: "loaded", request: { ...r, status: d.status, history: [...r.history, d.decision] } });
@@ -107,15 +134,23 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
           <dt>Requester</dt>
           <dd>{person(r.requester)}</dd>
           <dt>Reviewer</dt>
-          <dd>{person(r.reviewer)}</dd>
+          <dd>{r.reviewer ? person(r.reviewer) : "Not assigned yet"}</dd>
           <dt>Submitted</dt>
           <dd>
-            <time dateTime={r.submittedAt}>{formatDateTime(r.submittedAt)}</time>
+            {r.submittedAt ? <time dateTime={r.submittedAt}>{formatDateTime(r.submittedAt)}</time> : "Not submitted"}
           </dd>
           <dt>Description</dt>
           <dd className="description">{r.description}</dd>
         </dl>
       </section>
+      {isOwnDraft && (
+        <div className="actions">
+          <Link to={`/requests/${r.id}/edit`}>Edit</Link>
+          <button type="button" disabled={submitting} onClick={() => void submitDraft()}>
+            Submit request
+          </button>
+        </div>
+      )}
       {canDecide && <DecisionSection requestId={r.id} amount={r.amount} onDecided={applyDecision} onStale={refused} />}
       <section aria-labelledby="history-heading">
         <h2 id="history-heading">History</h2>

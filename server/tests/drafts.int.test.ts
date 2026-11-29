@@ -361,3 +361,17 @@ describe("Drafts need a session (F-05)", () => {
     expect(await stored(id)).toEqual(before);
   });
 });
+
+describe("Request table constraint for drafts (F-05)", () => {
+  // T-05-16 (AC-05-1): the database itself refuses a draft with a reviewer and a submitted request without one.
+  it("rejects a DRAFT with a reviewer and a SUBMITTED request without one", async () => {
+    const base = { ...validBody, category: "TRAVEL" as const, requesterId: requester.id };
+    await expect(
+      prisma.request.create({ data: { ...base, status: "DRAFT", reviewerId: reviewer1.id, submittedAt: new Date() } }),
+    ).rejects.toThrow(/Request_status_reviewer_submitted/);
+    await expect(prisma.request.create({ data: { ...base, status: "SUBMITTED" } })).rejects.toThrow(
+      /Request_status_reviewer_submitted/,
+    );
+    expect(await prisma.request.count()).toBe(0);
+  });
+});

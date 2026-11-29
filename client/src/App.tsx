@@ -5,6 +5,7 @@ import LoginPage from "./auth/LoginPage";
 import MyRequestsPage from "./requests/MyRequestsPage";
 import NewRequestPage from "./requests/NewRequestPage";
 import RequestDetailPage from "./requests/RequestDetailPage";
+import EditRequestPage from "./requests/EditRequestPage";
 import DecisionSummaryPage from "./reviews/DecisionSummaryPage";
 import ReviewQueuePage from "./reviews/ReviewQueuePage";
 import VersionFooter from "./VersionFooter";
@@ -50,6 +51,7 @@ function SignedInApp() {
           <Route path="/requests" element={<MyRequestsPage />} />
           <Route path="/requests/new" element={<NewRequestPage />} />
           <Route path="/requests/:id" element={<RequestDetailPage currentUserId={user.id} />} />
+          <Route path="/requests/:id/edit" element={<EditRequestPage />} />
           <Route path="/reviews" element={<ReviewQueuePage />} />
           <Route path="/reviews/summary" element={<DecisionSummaryPage />} />
           <Route
