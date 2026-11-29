@@ -86,5 +86,6 @@ Requirement → feature → sprint → acceptance criterion → planned test →
 | FR-12, NFR-03 | F-09 | 3 | AC-09-2, AC-09-3, AC-09-4 | T-09-03, T-09-04, T-09-05 | `server/tests/summary.int.test.ts` (own decisions, Bangkok days, 400) | FAIL on `6bdc53f` (RED); PASS on `212a6a0` (API + DB) | 212a6a0 |
 | FR-12, NFR-01 | F-09 | 3 | AC-09-5 | T-09-06 | `server/tests/summary.int.test.ts` (401 / 403) | FAIL on `6bdc53f` (RED, 404 unknown route); PASS on `212a6a0` (API + DB) | 212a6a0 |
 | FR-12 | F-09 | 3 | AC-09-8 | T-09-08..T-09-11 | `client/src/reviews/DecisionSummaryPage.test.tsx`, `client/src/App.test.tsx` (My decisions link) | 5 FAIL on `6bdc53f` (RED); PASS on `212a6a0` (component) | 212a6a0 |
+| NFR-04 | – (platform) | 1 (Lab 5) | – | Lab 5 C-05; release persistence check | `docs/labs/lab-05/deployment.md` (C-05: data kept after a new revision); Deliverable 2 release check (a request created before the v0.4.0 deploy is still readable after it) | PASS (Lab 5, manual); v0.4.0 check recorded in the Deliverable 2 report | – |
 
 Do not mark a row PASS until the test has run on the stated commit.
