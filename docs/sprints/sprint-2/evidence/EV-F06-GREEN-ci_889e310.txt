@@ -1,0 +1,6 @@
+CI run 46255533788 (ci-docker.yml, workflow_dispatch) on 889e310, feature/49-return-impl: success
+https://github.com/AlphabetCG/approvalflow/actions/runs/46255533788
+
+Server — unit + API/DB: Test Files 20 passed (20), Tests 278 passed (278) (incl. return.int.test.ts 14, decisions.test.ts T-06-01/02)
+Client: Test Files 11 passed (11), Tests 80 passed (80)
+E2E: 6 passed (E2E-01..04 sprint1.spec.ts; E2E-05, E2E-06 sprint2.spec.ts)
