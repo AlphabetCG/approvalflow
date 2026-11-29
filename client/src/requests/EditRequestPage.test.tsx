@@ -106,3 +106,15 @@ describe("EditRequestPage (F-05)", () => {
     expect(screen.queryByLabelText("Title")).not.toBeInTheDocument();
   });
 });
+
+// F-06 (contract F-06 v1.1, D-32).
+describe("EditRequestPage returned request (F-06)", () => {
+  // T-06-18 (AC-06-11)
+  it("opens the form for a RETURNED request with the stored values", async () => {
+    mockApi({ "GET /api/requests/d1": [json(200, { ...draft, status: "RETURNED" })] });
+    renderPage();
+
+    expect(await screen.findByLabelText("Title")).toHaveValue("Conference travel");
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeEnabled();
+  });
+});

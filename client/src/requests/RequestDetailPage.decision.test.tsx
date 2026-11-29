@@ -283,3 +283,44 @@ describe("RequestDetailPage decisions (F-04b)", () => {
     expect(calls.find((c) => c.key.startsWith("POST"))?.body).toEqual({});
   });
 });
+
+// F-06: Return (contract docs/sprints/sprint-2/F-06.md v1.1, AC-06-11).
+describe("RequestDetailPage return (F-06)", () => {
+  // T-06-14 (AC-06-11)
+  it.each([[""], ["too short"]])("refuses a return reason of %j without calling the API", async (reason) => {
+    const calls = mockApi({ "GET /api/requests/r1": [json(200, submitted)] });
+    renderAs(chai.id);
+    const user = userEvent.setup();
+    await screen.findByRole("region", { name: "Decision" });
+
+    if (reason) await user.type(field(), reason);
+    await user.click(screen.getByRole("button", { name: "Return" }));
+
+    expect(field()).toHaveAccessibleDescription(/A return needs a reason of at least 10 characters/);
+    expect(calls.filter((c) => c.key.startsWith("POST"))).toEqual([]);
+  });
+
+  // T-06-15 (AC-06-11)
+  it("returns with the trimmed reason and shows RETURNED without the Decision section", async () => {
+    const calls = mockApi({
+      "GET /api/requests/r1": [json(200, submitted)],
+      "POST /api/requests/r1/return": [json(200, decisionBy("RETURN", "RETURNED", "Please attach the receipt"))],
+    });
+    renderAs(chai.id);
+    const user = userEvent.setup();
+    await screen.findByRole("region", { name: "Decision" });
+
+    await user.type(field(), "  Please attach the receipt ");
+    await user.click(screen.getByRole("button", { name: "Return" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Request returned.");
+    expect(screen.getByRole("region", { name: "Request details" })).toHaveTextContent("RETURNED");
+    expect(historyItems()[1]).toHaveTextContent("Returned");
+    expect(historyItems()[1]).toHaveTextContent("Reason: Please attach the receipt");
+    expect(decision()).not.toBeInTheDocument();
+    expect(calls.find((c) => c.key.startsWith("POST"))).toEqual({
+      key: "POST /api/requests/r1/return",
+      body: { reason: "Please attach the receipt" },
+    });
+  });
+});
