@@ -1,6 +1,6 @@
 # Feature Inventory
 
-> DRAFT. Keep IDs stable once published; record changes instead of deleting rows.
+> Version for Deliverable 2 (2026-11-29). Keep IDs stable once published; record changes instead of deleting rows.
 
 | ID | Feature | Requirements | Depends on | Sprint |
 |---|---|---|---|---|
