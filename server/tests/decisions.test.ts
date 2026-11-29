@@ -133,6 +133,7 @@ describe("nextStatus from SECOND_REVIEW (F-07)", () => {
   it.each([
     ["SECOND_REVIEW", "APPROVE", "APPROVED"],
     ["SECOND_REVIEW", "REJECT", "REJECTED"],
+    ["SECOND_REVIEW", "RETURN", null], // D-37: no return at stage 2 (F-06 + F-07)
     ["APPROVED", "APPROVE", null],
   ] as const)("%s + %s -> %s", (from, action, to) => {
     expect(nextStatus(from, action)).toBe(to);

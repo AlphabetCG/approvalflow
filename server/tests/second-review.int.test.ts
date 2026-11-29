@@ -198,6 +198,10 @@ describe("stage 2 (F-07)", () => {
     const asRequester = await (await signedIn(requester)).post(`/api/requests/${r.id}/approve`).send(COMMENT);
     const asOutsider = await out.post(`/api/requests/${r.id}/approve`).send(COMMENT);
     const outsiderRead = await out.get(`/api/requests/${r.id}`);
+    // D-37 with F-06: stage 2 has approve and reject only.
+    const returned = await (await signedIn(r2))
+      .post(`/api/requests/${r.id}/return`)
+      .send({ reason: "Please attach the quote" });
     const secondRead = await (await signedIn(r2)).get(`/api/requests/${r.id}`);
 
     expect(asStage1.status).toBe(403);
@@ -206,6 +210,8 @@ describe("stage 2 (F-07)", () => {
     expect(asOutsider.status).toBe(404);
     expect(asOutsider.body).toEqual(NOT_FOUND);
     expect(outsiderRead.status).toBe(404);
+    expect(returned.status).toBe(409);
+    expect(returned.body).toEqual({ error: "CONFLICT", message: "This request is already SECOND_REVIEW" });
     expect(secondRead.status).toBe(200);
     expect(secondRead.body).toMatchObject({ status: "SECOND_REVIEW", secondReviewer: ref(r2), needsSecondApproval: true });
     expect(await state(r.id)).toEqual({ status: "SECOND_REVIEW", decisions: 1 });

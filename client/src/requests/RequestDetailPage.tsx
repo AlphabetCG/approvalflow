@@ -174,13 +174,15 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
           </button>
         </div>
       )}
-      {canDecide && <DecisionSection
+      {canDecide && (
+        <DecisionSection
           requestId={r.id}
           amount={r.amount}
           allowReturn={r.status === "SUBMITTED"}
           onDecided={applyDecision}
           onStale={refused}
-        />}
+        />
+      )}
       <section aria-labelledby="history-heading">
         <h2 id="history-heading">History</h2>
         <ol className="history">
