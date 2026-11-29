@@ -1,0 +1,12 @@
+CI run 46250296529 (ci-docker.yml, pull_request #63) on 377afcb, feature/48-drafts-impl: success
+https://github.com/AlphabetCG/approvalflow/actions/runs/46250296529
+
+[Server — install, typecheck, test (unit + API/DB), build]  ✓ unit  tests/drafts.test.ts (4 tests)
+[Server — install, typecheck, test (unit + API/DB), build]  ✓ integration  tests/drafts.int.test.ts (19 tests)
+[Server — install, typecheck, test (unit + API/DB), build]  Test Files  19 passed (19)
+[Server — install, typecheck, test (unit + API/DB), build]       Tests  253 passed (253)
+[Client — install, test, build]  Test Files  11 passed (11)
+[Client — install, test, build]       Tests  73 passed (73)
+[E2E — Sprint 1 journeys (Playwright, Chromium)]  ✓ E2E-01 .. E2E-04 (sprint1.spec.ts)
+[E2E — Sprint 1 journeys (Playwright, Chromium)]  ✓ E2E-05: save a draft, edit it, nobody else sees it, submit it to a reviewer (sprint2.spec.ts)
+[E2E — Sprint 1 journeys (Playwright, Chromium)]  5 passed
