@@ -104,6 +104,7 @@ describe("GET /api/requests/:id", () => {
       reviewer: ref(reviewer),
       secondReviewer: null, // F-07
       needsSecondApproval: false, // F-07 (1500.00 is not above D-02)
+      approvalLimits: { approveComment: "20000.00", secondApproval: "50000.00" }, // F-04 v5 (D-44)
       history: [
         {
           id: expect.any(String),
