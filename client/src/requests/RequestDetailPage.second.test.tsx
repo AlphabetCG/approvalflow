@@ -27,6 +27,7 @@ const submitted = {
   title: "Lab equipment",
   category: "EQUIPMENT",
   amount: "60000.00",
+  approvalLimits: { approveComment: "20000.00", secondApproval: "50000.00" }, // F-04 v5 (D-44): always in the API body
   description: "Oscilloscope for the lab",
   status: "SUBMITTED",
   submittedAt: "2026-11-20T08:00:00.000Z",

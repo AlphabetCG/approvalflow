@@ -2,7 +2,13 @@
 // is readable by its requester or its assigned reviewer only (D-10, NFR-03).
 import type { PrismaClient } from "@prisma/client";
 import { prisma as defaultDb } from "../db";
-import { requiresSecondApproval } from "./decision-validation";
+import { HIGH_VALUE_LIMIT, SECOND_STAGE_LIMIT, requiresSecondApproval } from "./decision-validation";
+
+// D-44 (#72): the limits the client shows, from the one server definition.
+const APPROVAL_LIMITS = {
+  approveComment: HIGH_VALUE_LIMIT.toFixed(2),
+  secondApproval: SECOND_STAGE_LIMIT.toFixed(2),
+} as const;
 import { filterWhere, type RequestFilters } from "./filters";
 
 export interface UserRef {
@@ -46,6 +52,8 @@ export interface RequestDetail {
   // F-07: the stage-2 reviewer once set, and whether the amount needs two approvals (D-02).
   secondReviewer: UserRef | null;
   needsSecondApproval: boolean;
+  // F-04 v5 (D-44): BR-08 and D-02 limits as 2-decimal strings.
+  approvalLimits: { approveComment: string; secondApproval: string };
   history: HistoryEntry[];
 }
 
@@ -108,6 +116,7 @@ export async function findReadableRequest(
     reviewer: r.reviewer,
     secondReviewer: r.secondReviewer,
     needsSecondApproval: requiresSecondApproval(r.amount),
+    approvalLimits: APPROVAL_LIMITS,
     history: r.history.map((h) => ({
       id: h.id,
       action: h.action,

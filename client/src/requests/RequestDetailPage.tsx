@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { ApiError, api, errorMessage } from "../api";
 import DecisionSection from "./DecisionSection";
-import { actionLabel, categoryLabel, formatAmount, formatDateTime } from "./format";
+import { actionLabel, categoryLabel, formatAmount, formatDateTime, formatLimit } from "./format";
 import type { Decision, RequestDetail, UserRef } from "./types";
 
 interface SubmittedDraft {
@@ -137,7 +137,9 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
         </p>
       )}
       {notice?.kind === "refused" && <p role="alert">{notice.text}</p>}
-      {r.needsSecondApproval && <p className="notice">Needs two approvals (above 50,000 THB)</p>}
+      {r.needsSecondApproval && (
+        <p className="notice">Needs two approvals (above {formatLimit(r.approvalLimits.secondApproval)} THB)</p>
+      )}
       <section aria-label="Request details">
         <dl>
           <dt>Status</dt>
@@ -178,6 +180,7 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
         <DecisionSection
           requestId={r.id}
           amount={r.amount}
+          commentLimit={r.approvalLimits.approveComment}
           allowReturn={r.status === "SUBMITTED"}
           onDecided={applyDecision}
           onStale={refused}

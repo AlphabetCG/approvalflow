@@ -26,6 +26,7 @@ const draft = {
   title: "Conference travel",
   category: "TRAVEL",
   amount: "1500.00",
+  approvalLimits: { approveComment: "20000.00", secondApproval: "50000.00" }, // F-04 v5 (D-44): always in the API body
   description: "Train tickets to the conference",
   status: "DRAFT",
   submittedAt: null,

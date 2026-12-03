@@ -3,14 +3,16 @@
 // Shown only to the assigned reviewer of a SUBMITTED request; the API enforces the same rules.
 import { useState } from "react";
 import { ApiError, api, errorMessage } from "../api";
+import { formatLimit } from "./format";
 import type { Decision } from "./types";
 
 // Same limits and messages as server/src/requests/decision-validation.ts (BR-03, D-14, BR-08).
 export const MIN_REJECT_REASON = 10;
 export const MAX_REASON = 1000;
-// CR-01 (F-04 v4, AC-04-15): approving more than 20,000.00 THB needs a comment.
-const HIGH_VALUE_LIMIT_CENTS = 2_000_000;
-const HIGH_VALUE_MESSAGE = `Approving a request over 20,000 THB needs a comment of at least ${MIN_REJECT_REASON} characters`;
+// CR-01 (F-04 v4, AC-04-15): approving above the comment limit needs a comment.
+// F-04 v5 (D-44, #72): the limit comes from the API (approvalLimits); no copy here.
+const highValueMessage = (limit: string) =>
+  `Approving a request over ${formatLimit(limit)} THB needs a comment of at least ${MIN_REJECT_REASON} characters`;
 
 // The API sends amounts as "20000.01" (toFixed(2)); compare integer cents, not floats.
 function toCents(amount: string): number {
@@ -20,7 +22,7 @@ function toCents(amount: string): number {
 
 type Action = "approve" | "reject" | "return";
 
-function check(action: Action, reason: string, highValue: boolean): string | null {
+function check(action: Action, reason: string, highValue: boolean, limit: string): string | null {
   if (reason.length > MAX_REASON) return `Reason must be at most ${MAX_REASON} characters`;
   if (action === "reject" && reason.length < MIN_REJECT_REASON) {
     return `A rejection needs a reason of at least ${MIN_REJECT_REASON} characters`;
@@ -28,13 +30,14 @@ function check(action: Action, reason: string, highValue: boolean): string | nul
   if (action === "return" && reason.length < MIN_REJECT_REASON) {
     return `A return needs a reason of at least ${MIN_REJECT_REASON} characters`;
   }
-  if (action === "approve" && highValue && reason.length < MIN_REJECT_REASON) return HIGH_VALUE_MESSAGE;
+  if (action === "approve" && highValue && reason.length < MIN_REJECT_REASON) return highValueMessage(limit);
   return null;
 }
 
 export default function DecisionSection({
   requestId,
   amount,
+  commentLimit,
   allowReturn = true,
   onDecided,
   onStale,
@@ -42,6 +45,8 @@ export default function DecisionSection({
   requestId: string;
   // The request's amount as the API sends it, e.g. "20000.01" (CR-01).
   amount: string;
+  // F-04 v5 (D-44): approvalLimits.approveComment from the same API response.
+  commentLimit: string;
   // F-07 (D-37): stage 2 has approve and reject only.
   allowReturn?: boolean;
   onDecided: (decision: Decision) => void;
@@ -54,7 +59,7 @@ export default function DecisionSection({
   // Errors that leave the request unchanged (network, 5xx); shown here, the user can retry.
   const [error, setError] = useState<string | null>(null);
   const [deciding, setDeciding] = useState(false);
-  const highValue = toCents(amount) > HIGH_VALUE_LIMIT_CENTS;
+  const highValue = toCents(amount) > toCents(commentLimit);
   // F-07 (D-37): at stage 2 there is no Return, so the hint does not mention it.
   const needReason = allowReturn ? "rejecting or returning" : "rejecting";
 
@@ -62,7 +67,7 @@ export default function DecisionSection({
     if (deciding) return;
     setError(null);
     const reason = text.trim();
-    const problem = check(action, reason, highValue);
+    const problem = check(action, reason, highValue, commentLimit);
     setFieldError(problem);
     if (problem) return;
 
@@ -104,7 +109,7 @@ export default function DecisionSection({
         ) : (
           <p id="decision-reason-hint" className="hint">
             {highValue
-              ? `Required when approving a request over 20,000 THB, and when ${needReason} (${MIN_REJECT_REASON}–${MAX_REASON} characters).`
+              ? `Required when approving a request over ${formatLimit(commentLimit)} THB, and when ${needReason} (${MIN_REJECT_REASON}–${MAX_REASON} characters).`
               : `Optional when approving. Required when ${needReason} (${MIN_REJECT_REASON}–${MAX_REASON} characters).`}
           </p>
         )}
