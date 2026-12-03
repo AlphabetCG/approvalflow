@@ -1,29 +1,116 @@
+/* ApprovalFlow styles. #71: visual polish only; no class used by code or tests was renamed. */
+
+/* ---------- Design tokens ---------- */
 :root {
-  font-family: system-ui, sans-serif;
+  --font: "Segoe UI", system-ui, -apple-system, "Leelawadee UI", sans-serif;
+  --text: #1f2328;
+  --muted: #59636e;
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --border: #d8dee4;
+  --border-strong: #c4ccd5;
+  --primary: #1f6feb;
+  --primary-hover: #1a5fcc;
+  --primary-soft: #e8f1ff;
+  --danger: #cf222e;
+  --danger-hover: #a40e26;
+  --danger-soft: #ffebe9;
+  --success-soft: #dafbe1;
+  --success: #1a7f37;
+  --warning-soft: #fff8c5;
+  --warning: #9a6700;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 2px rgba(31, 35, 40, 0.06), 0 1px 3px rgba(31, 35, 40, 0.08);
+  --space: 1rem;
+
+  font-family: var(--font);
   line-height: 1.5;
-  color: #1f2328;
-  background: #f6f8fa;
+  color: var(--text);
+  background: var(--bg);
 }
 
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
+#root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.25;
+  margin: 0.25rem 0 1rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin: 1.5rem 0 0.75rem;
+}
+
+a {
+  color: var(--primary);
+}
+
+/* ---------- Header ---------- */
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  background: #fff;
-  border-bottom: 1px solid #d0d7de;
+  gap: 0.5rem 1.25rem;
+  padding: 0.6rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+header > strong {
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+  color: var(--primary);
+}
+
+header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+header nav a {
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+header nav a:hover {
+  background: var(--bg);
+}
+
+header nav a[aria-current="page"] {
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 header > span {
   margin-left: auto;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
-header {
-  flex-wrap: wrap;
+header > span > span:first-child {
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* "Sign out failed": its own row, so it is never pushed off a narrow screen. */
@@ -33,25 +120,54 @@ header > [role="alert"] {
 }
 
 main {
-  max-width: 960px;
+  width: 100%;
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  flex: 1;
 }
 
+/* ---------- Footer (#41) ---------- */
+footer {
+  padding: 0.75rem 1.5rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Login ---------- */
 .login {
-  max-width: 360px;
-  margin-top: 10vh;
+  max-width: 380px;
+  margin-top: 12vh;
+  padding: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  flex: 0 0 auto;
 }
 
+.login h1 {
+  margin-top: 0;
+  text-align: center;
+  color: var(--primary);
+}
+
+.login button[type="submit"] {
+  width: 100%;
+}
+
+/* ---------- Forms ---------- */
 form {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.9rem;
 }
 
 label {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.3rem;
   font-weight: 600;
+  font-size: 0.925rem;
 }
 
 input,
@@ -59,44 +175,102 @@ select,
 textarea,
 button {
   font: inherit;
-  padding: 0.5rem;
+  padding: 0.5rem 0.65rem;
+}
+
+input,
+select,
+textarea {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 400;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 5rem;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+button {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* The main action of a form. */
+form button[type="submit"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+form button[type="submit"]:hover:not(:disabled) {
+  background: var(--primary-hover);
 }
 
 [role="alert"] {
   margin: 0;
-  color: #cf222e;
+  color: var(--danger);
 }
 
 /* F-02 forms */
 .form-page {
-  max-width: 560px;
+  max-width: 600px;
+}
+
+.form-page form {
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .field-error {
   margin-top: -0.5rem;
-  color: #cf222e;
+  color: var(--danger);
   font-size: 0.875rem;
 }
 
 [aria-invalid="true"] {
-  border-color: #cf222e;
-}
-
-header nav {
-  display: flex;
-  gap: 1rem;
+  border-color: var(--danger);
+  background: #fffafa;
 }
 
 [role="status"].success {
-  padding: 0.75rem;
-  background: #dafbe1;
+  padding: 0.75rem 1rem;
+  background: var(--success-soft);
   border: 1px solid #4ac26b;
+  border-radius: var(--radius-sm);
 }
 
 /* Groups the form fields so one `disabled` locks them all while submitting. */
 .form-fields {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.9rem;
   margin: 0;
   padding: 0;
   border: 0;
@@ -105,32 +279,63 @@ header nav {
 
 /* F-01: shown on the login page after a session ends on its own. */
 .notice {
-  padding: 0.75rem;
-  background: #fff8c5;
+  padding: 0.75rem 1rem;
+  background: var(--warning-soft);
   border: 1px solid #d4a72c;
+  border-radius: var(--radius-sm);
 }
 
-/* F-03: My requests and request detail */
+/* ---------- Tables (F-03, F-04) ---------- */
 .table-wrap {
   overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--surface);
 }
 
 th,
 td {
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid #d0d7de;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--border);
   text-align: left;
   white-space: nowrap;
 }
 
+th {
+  background: #f6f8fa;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr:hover td {
+  background: #f8fafc;
+}
+
 td:first-child {
   white-space: normal;
+}
+
+td:first-child a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+td:first-child a:hover {
+  text-decoration: underline;
 }
 
 .num {
@@ -138,39 +343,76 @@ td:first-child {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Status badges ---------- */
 .status {
   display: inline-block;
-  padding: 0 0.5rem;
+  padding: 0.05rem 0.6rem;
   border-radius: 1rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  border: 1px solid #d0d7de;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--border);
+  background: #f6f8fa;
+  color: var(--muted);
 }
 
 .status-submitted {
+  color: #0550ae;
   background: #ddf4ff;
   border-color: #54aeff;
 }
 
 .status-approved {
-  background: #dafbe1;
+  color: var(--success);
+  background: var(--success-soft);
   border-color: #4ac26b;
 }
 
 .status-rejected {
-  background: #ffebe9;
+  color: #a40e26;
+  background: var(--danger-soft);
   border-color: #ff8182;
+}
+
+.status-draft {
+  color: var(--muted);
+  background: #f6f8fa;
+  border-color: var(--border-strong);
+  border-style: dashed;
+}
+
+.status-returned {
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: #d4a72c;
+}
+
+/* F-07: approved at stage 1, waiting for the second reviewer. */
+.status-second_review {
+  color: #6639ba;
+  background: #fbefff;
+  border-color: #c297ff;
+}
+
+/* ---------- Request detail ---------- */
+.request-detail > section[aria-label="Request details"] {
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .request-detail dl {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 0.5rem 1rem;
+  gap: 0.6rem 1.5rem;
   margin: 0;
 }
 
 .request-detail dt {
   font-weight: 600;
+  color: var(--muted);
 }
 
 .request-detail dd {
@@ -181,39 +423,65 @@ td:first-child {
   white-space: pre-wrap;
 }
 
+/* History as a timeline. */
 .history {
-  padding-left: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  border-left: 2px solid var(--border);
 }
 
 .history li {
-  margin-bottom: 0.5rem;
+  position: relative;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.history li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.25rem - 7px);
+  top: 0.95rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid var(--bg);
+}
+
+.history time {
+  color: var(--muted);
 }
 
 .reason {
-  margin: 0.25rem 0 0;
+  margin: 0.35rem 0 0;
+  padding: 0.4rem 0.6rem;
+  background: #f6f8fa;
+  border-radius: var(--radius-sm);
+  color: var(--text);
 }
 
 .breadcrumb {
   margin: 0;
+  font-size: 0.9rem;
 }
 
-@media (max-width: 480px) {
-  .request-detail dl {
-    grid-template-columns: 1fr;
-  }
-
-  .request-detail dd {
-    margin-bottom: 0.5rem;
-  }
+.breadcrumb a {
+  text-decoration: none;
 }
 
-/* F-04b: Decision section on the request detail page */
+/* ---------- Decision section (F-04b) ---------- */
 .decision {
   margin: 1.5rem 0;
-  padding: 1rem;
-  background: #fff;
-  border: 1px solid #d0d7de;
-  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .decision h2 {
@@ -222,35 +490,82 @@ td:first-child {
 
 .hint {
   margin: -0.5rem 0 0;
-  color: #59636e;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.decision .actions {
+  margin-bottom: 0;
+}
+
+/* Edit link next to Submit / Resubmit looks like a button (F-05, F-06). */
+.actions > a {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.actions > a:hover {
+  background: var(--bg);
+}
+
+.actions > button:not(.danger):first-of-type {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.actions > button:not(.danger):first-of-type:hover:not(:disabled) {
+  background: var(--primary-hover);
 }
 
 button.danger {
   color: #fff;
-  background: #cf222e;
-  border: 1px solid #a40e26;
+  background: var(--danger);
+  border: 1px solid var(--danger-hover);
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--danger-hover);
 }
 
 /* F-04b: space around the decision result above the details */
 .request-detail > [role="alert"],
-.request-detail > [role="status"] {
+.request-detail > [role="status"],
+.request-detail > .notice {
   margin: 0 0 1rem;
 }
 
-/* F-08: filter bar above My requests and the Review queue. */
+.request-detail > [role="alert"] {
+  padding: 0.75rem 1rem;
+  background: var(--danger-soft);
+  border: 1px solid #ff8182;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Filter bar (F-08) ---------- */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.75rem;
   margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .filter-field {
@@ -262,26 +577,65 @@ button.danger {
   margin: 0;
 }
 
-/* F-09: My decisions counts. */
+/* ---------- My decisions (F-09) ---------- */
 .summary {
   display: grid;
   grid-template-columns: max-content max-content;
-  gap: 0.5rem 1.5rem;
+  gap: 0.6rem 2.5rem;
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  width: fit-content;
 }
 
 .summary dt {
   font-weight: 600;
+  color: var(--muted);
 }
 
 .summary dd {
   margin: 0;
   text-align: right;
   font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }
 
-/* F-07: approved at stage 1, waiting for the second reviewer. */
-.status-second_review {
-  color: #6639ba;
-  background: #fbefff;
-  border-color: #c297ff;
+/* ---------- Narrow screens ---------- */
+@media (max-width: 600px) {
+  header {
+    padding: 0.6rem 1rem;
+  }
+
+  header > span {
+    margin-left: 0;
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  main {
+    padding: 1rem;
+  }
+
+  .login {
+    margin: 6vh 1rem 0;
+    padding: 1.5rem;
+  }
+
+  .request-detail dl {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .request-detail dd {
+    margin-bottom: 0.5rem;
+  }
+
+  .request-detail > section[aria-label="Request details"],
+  .decision,
+  .form-page form {
+    padding: 1rem;
+  }
 }
