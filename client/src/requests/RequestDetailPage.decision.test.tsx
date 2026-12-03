@@ -267,6 +267,22 @@ describe("RequestDetailPage decisions (F-04b)", () => {
     expect(calls.map((c) => c.key)).toEqual(["GET /api/requests/r1"]);
   });
 
+  // T-04-31 (AC-04-16, D-44, #72) — red before v5: the client used its own 20,000 limit.
+  it("takes the comment limit from the API, not from a client constant", async () => {
+    const limits = { approveComment: "1000.00", secondApproval: "50000.00" };
+    const calls = mockApi({ "GET /api/requests/r1": [json(200, { ...submitted, amount: "1500.00", approvalLimits: limits })] });
+    renderAs(chai.id);
+    const user = userEvent.setup();
+    await screen.findByRole("region", { name: "Decision" });
+
+    expect(field()).toHaveAccessibleDescription(
+      "Required when approving a request over 1,000 THB, and when rejecting or returning (10–1000 characters).",
+    );
+    await user.click(screen.getByRole("button", { name: "Approve" }));
+    expect(field()).toHaveAccessibleDescription("Approving a request over 1,000 THB needs a comment of at least 10 characters");
+    expect(calls.map((c) => c.key)).toEqual(["GET /api/requests/r1"]);
+  });
+
   // T-04-29 (AC-04-15, AC-04-2) — guard: at exactly 20,000.00 the comment stays optional.
   it("approves a 20,000.00 THB request without a comment", async () => {
     const calls = mockApi({
