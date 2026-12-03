@@ -2,7 +2,8 @@
 import { CATEGORIES } from "./validation";
 
 const amountFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+// D-43 (#73): always Bangkok time, so the dates agree with the Bangkok-day filters (D-26).
+const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Bangkok" });
 
 // The API sends amounts as exact strings ("1500.00"); at most 100,000.00, so a Number is exact enough to show.
 export const formatAmount = (amount: string) => amountFormat.format(Number(amount));

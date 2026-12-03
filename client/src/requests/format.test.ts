@@ -4,17 +4,16 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 // time zone of the browser. The test process is set to UTC, so a formatter
 // that follows the local zone shows the UTC time and fails.
 describe("formatDateTime (F-08 v1.2)", () => {
-  const original = process.env.TZ;
   let formatDateTime: (iso: string) => string;
 
   beforeAll(async () => {
-    process.env.TZ = "UTC";
+    vi.stubEnv("TZ", "UTC");
     vi.resetModules();
     ({ formatDateTime } = await import("./format"));
   });
 
   afterAll(() => {
-    process.env.TZ = original;
+    vi.unstubAllEnvs();
   });
 
   it("T-08-18: shows a time after 17:00 UTC on the next Bangkok day", () => {
