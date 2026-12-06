@@ -30,6 +30,11 @@
   background: var(--bg);
 }
 
+html {
+  /* #81 review: keep a focused element below the sticky header. */
+  scroll-padding-top: 5rem;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -99,7 +104,8 @@ header nav a:hover {
 
 header nav a[aria-current="page"] {
   background: var(--primary-soft);
-  color: var(--primary);
+  /* #81 review: #1a5fcc on #e8f1ff is 5.2:1 (WCAG AA); --primary was 4.07:1. */
+  color: var(--primary-hover);
 }
 
 header > span {
@@ -443,7 +449,7 @@ td:first-child a:hover {
 .history li::before {
   content: "";
   position: absolute;
-  left: calc(-1.25rem - 7px);
+  left: calc(-1.25rem - 8px);
   top: 0.95rem;
   width: 10px;
   height: 10px;
@@ -619,9 +625,15 @@ button.danger:hover:not(:disabled) {
     padding: 1rem;
   }
 
+  /* #81 review: main is width 100% + border-box, so a side margin overflowed; centre a narrower card instead. */
   .login {
-    margin: 6vh 1rem 0;
+    width: calc(100% - 2rem);
+    margin: 6vh auto 0;
     padding: 1.5rem;
+  }
+
+  html {
+    scroll-padding-top: 8rem;
   }
 
   .request-detail dl {
