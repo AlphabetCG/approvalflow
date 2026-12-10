@@ -1,0 +1,6 @@
+$ cd client && npx vitest run src/requests/format.test.ts && npm test   # GREEN, 2026-12-03T18:16:02Z
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+--- full client suite
+ Test Files  13 passed (13)
+      Tests  86 passed (86)
