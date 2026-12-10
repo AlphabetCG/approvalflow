@@ -11,7 +11,7 @@ export const MAX_REASON = 1000;
 
 // CR-01: approvals of more than this amount (THB) need a comment of MIN_REJECT_REASON+ characters.
 export const HIGH_VALUE_LIMIT = 20000;
-export const HIGH_VALUE_MESSAGE = `Approving a request over 20,000 THB needs a comment of at least ${MIN_REJECT_REASON} characters`;
+export const HIGH_VALUE_MESSAGE = `Approving a request over ${HIGH_VALUE_LIMIT.toLocaleString("en-US")} THB needs a comment of at least ${MIN_REJECT_REASON} characters`;
 
 // Decimal comparison, so 20000.00 is not over the limit and 20000.01 is (no floats).
 export function requiresApproveComment(amount: Prisma.Decimal): boolean {

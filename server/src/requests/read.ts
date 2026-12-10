@@ -3,13 +3,13 @@
 import type { PrismaClient } from "@prisma/client";
 import { prisma as defaultDb } from "../db";
 import { HIGH_VALUE_LIMIT, SECOND_STAGE_LIMIT, requiresSecondApproval } from "./decision-validation";
+import { filterWhere, type RequestFilters } from "./filters";
 
 // D-44 (#72): the limits the client shows, from the one server definition.
 const APPROVAL_LIMITS = {
   approveComment: HIGH_VALUE_LIMIT.toFixed(2),
   secondApproval: SECOND_STAGE_LIMIT.toFixed(2),
 } as const;
-import { filterWhere, type RequestFilters } from "./filters";
 
 export interface UserRef {
   id: string;
