@@ -104,4 +104,4 @@ Excluded: real payments, email notifications, self-registration, password recove
 | D-40 | A decision is a history row of the caller with action APPROVE, REJECT or (F-06) RETURN; each row counts once (see F-09) | Accepted (F-09 contract, PR #60 review, 2026-11-28) |
 | D-41 | Summary `from`/`to` are inclusive Bangkok days on the decision time, with the F-08 date code (`parseDateRange`) and messages; other parameters such as `status`/`category` are ignored (see F-09 v1.1) | Accepted (F-09 contract, PR #60 review, 2026-11-28) |
 | D-42 | Summary body: from, to, approved, rejected, returned, total, approvedAmount (Decimal sum as a 2-decimal string) (see F-09) | Accepted (F-09 contract, PR #60 review, 2026-11-28) |
-| D-43 | All dates and times on screen are shown in Asia/Bangkok (UTC+7), independent of the browser's time zone, matching the Bangkok-day filters (D-26, D-41) (see F-08 v1.2) | Proposed (#73) |
+| D-43 | All dates and times on screen are shown in Asia/Bangkok (UTC+7), independent of the browser's time zone, matching the Bangkok-day filters (D-26, D-41) (see F-08 v1.2) | Accepted (F-08 v1.2, PR #82 review, 2026-12-10) |
