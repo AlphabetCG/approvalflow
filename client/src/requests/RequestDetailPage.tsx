@@ -188,7 +188,8 @@ export default function RequestDetailPage({ currentUserId }: { currentUserId: st
       )}
       <section aria-labelledby="history-heading">
         <h2 id="history-heading">History</h2>
-        <ol className="history">
+        {/* role="list": list-style none would otherwise hide the list from Safari/VoiceOver (#81 review). */}
+        <ol className="history" role="list">
           {r.history.map((h) => (
             <li key={h.id}>
               <strong>{actionLabel(h.action)}</strong> by {person(h.actor)} ·{" "}
