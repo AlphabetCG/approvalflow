@@ -45,6 +45,8 @@ export interface RequestDetail {
   // F-07: the stage-2 reviewer once set, and whether the amount needs two approvals (D-02).
   secondReviewer?: UserRef | null;
   needsSecondApproval?: boolean;
+  // F-04 v5 (D-44): limits from the server, as "20000.00".
+  approvalLimits: { approveComment: string; secondApproval: string };
   history: HistoryEntry[];
 }
 

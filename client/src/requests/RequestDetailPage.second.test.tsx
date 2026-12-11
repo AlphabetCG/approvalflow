@@ -27,6 +27,7 @@ const submitted = {
   title: "Lab equipment",
   category: "EQUIPMENT",
   amount: "60000.00",
+  approvalLimits: { approveComment: "20000.00", secondApproval: "50000.00" }, // F-04 v5 (D-44): always in the API body
   description: "Oscilloscope for the lab",
   status: "SUBMITTED",
   submittedAt: "2026-11-20T08:00:00.000Z",
@@ -90,6 +91,9 @@ describe("RequestDetailPage two-stage approval (F-07)", () => {
     // F-06 + F-07 (D-37): stage 2 has approve and reject only.
     expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Return" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Comment or reason")).toHaveAccessibleDescription(
+      "Required when approving a request over 20,000 THB, and when rejecting (10–1000 characters).",
+    );
     view.unmount();
 
     for (const user of [chai, anan]) {

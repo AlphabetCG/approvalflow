@@ -1,0 +1,6 @@
+$ cd server && npx vitest run tests/my-requests.int.test.ts   # 502c669 + tests only (pre-change code), 2026-12-03T18:19:00Z, local PostgreSQL test DB
+     × returns approvalLimits equal to the BR-08 and D-02 constants 109ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected undefined to deeply equal { approveComment: '20000.00', …(1) }
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)

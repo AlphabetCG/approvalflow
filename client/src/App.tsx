@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BrowserRouter, Link, Route, Routes } from "react-router";
+import { BrowserRouter, NavLink, Route, Routes } from "react-router";
 import { AuthProvider, ROLE_LABELS, useAuth } from "./auth/AuthContext";
 import LoginPage from "./auth/LoginPage";
 import MyRequestsPage from "./requests/MyRequestsPage";
@@ -32,11 +32,18 @@ function SignedInApp() {
       <header>
         <strong>ApprovalFlow</strong>
         <nav>
-          <Link to="/requests">My requests</Link>
-          <Link to="/requests/new">New request</Link>
+          {/* #71: NavLink marks the current page (aria-current="page") for the header style. */}
+          <NavLink to="/requests" end>
+            My requests
+          </NavLink>
+          <NavLink to="/requests/new">New request</NavLink>
           {/* F-04b: only the links the role can use; the API still enforces every rule. */}
-          {user.role === "REVIEWER" && <Link to="/reviews">Review queue</Link>}
-          {user.role === "REVIEWER" && <Link to="/reviews/summary">My decisions</Link>}
+          {user.role === "REVIEWER" && (
+            <NavLink to="/reviews" end>
+              Review queue
+            </NavLink>
+          )}
+          {user.role === "REVIEWER" && <NavLink to="/reviews/summary">My decisions</NavLink>}
         </nav>
         <span>
           <span>{user.name}</span> · <span>{ROLE_LABELS[user.role]}</span>

@@ -4,6 +4,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
 import { loadConfig } from "../src/config";
 import { checkDatabase } from "../src/db";
+import { HIGH_VALUE_LIMIT, SECOND_STAGE_LIMIT } from "../src/requests/decision-validation";
 import { createUser, loginAs, type TestUser } from "./helpers/auth";
 import { prisma, resetDb } from "./helpers/db";
 
@@ -103,6 +104,7 @@ describe("GET /api/requests/:id", () => {
       reviewer: ref(reviewer),
       secondReviewer: null, // F-07
       needsSecondApproval: false, // F-07 (1500.00 is not above D-02)
+      approvalLimits: { approveComment: "20000.00", secondApproval: "50000.00" }, // F-04 v5 (D-44)
       history: [
         {
           id: expect.any(String),
@@ -194,6 +196,24 @@ describe("GET /api/requests/:id", () => {
         actor: ref(reviewer),
       },
     ]);
+  });
+});
+
+// T-04-30 (AC-04-16, D-44, #72): the limits the client shows come from the server constants.
+describe("GET /api/requests/:id approval limits (F-04 v5)", () => {
+  it("returns approvalLimits equal to the BR-08 and D-02 constants", async () => {
+    const requester = await createUser({ role: "REQUESTER", department: "ENGINEERING" });
+    const reviewer = await createUser({ role: "REVIEWER", department: "ENGINEERING" });
+    const created = await makeRequest(requester, reviewer);
+
+    const res = await (await signedIn(requester)).get(`/api/requests/${created.id}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.approvalLimits).toEqual({ approveComment: "20000.00", secondApproval: "50000.00" });
+    expect(res.body.approvalLimits).toEqual({
+      approveComment: HIGH_VALUE_LIMIT.toFixed(2),
+      secondApproval: SECOND_STAGE_LIMIT.toFixed(2),
+    });
   });
 });
 

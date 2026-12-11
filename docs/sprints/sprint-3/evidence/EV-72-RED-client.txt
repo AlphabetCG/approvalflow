@@ -1,0 +1,7 @@
+$ cd client && npx vitest run src/requests/RequestDetailPage.decision.test.tsx   # 502c669 + tests only, 2026-12-03T18:19:11Z
+     × takes the comment limit from the API, not from a client constant 32ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Expected element to have accessible description:
+Received:
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
