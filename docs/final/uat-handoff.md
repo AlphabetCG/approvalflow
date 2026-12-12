@@ -2,7 +2,7 @@
 
 **Product Team:** TH-005_P5 (ApprovalFlow) — Naphat Utabuawong (67070501015), Nantakorn Pinsupaporn (67070501028)
 **UAT Team:** TH-001_P3 (LoungCheu) — Paphangkorn Luanseng (67070501083), Jetanin Naitho (67070501011)
-**Issue:** #76 · **Version history:** v1–v2 (24–26 Nov 2026) – Sprint 1 handoff for Lab 6 ([`docs/labs/lab-06/uat-handoff.md`](../labs/lab-06/uat-handoff.md)) · **v3 (2026-12-11)** – final round: the full product (Sprints 1–3) on `v0.5.0`. UAT-01..07 re-used with the Sprint 2 changes to their expected results; UAT-08..12 added for F-05..F-09 and the approval limits (BR-08, D-02).
+**Issue:** #76 · **Version history:** v1–v2 (24–26 Nov 2026) – Sprint 1 handoff for Lab 6 ([`docs/labs/lab-06/uat-handoff.md`](../labs/lab-06/uat-handoff.md)) · **v3 (2026-12-11)** – final round: the full product (Sprints 1–3) on `v0.5.0`. UAT-01..07 re-used with the Sprint 2 changes to their expected results; UAT-08..12 added for F-05..F-09 and the approval limits (BR-08, D-02). · **v3.1 (2026-12-13)** – after finding AF-F01 (#87): UAT-11 step 12 expected result corrected; the Review queue page ignores a `status` in the URL, and only the API refuses it. No change to the tested version.
 
 ## 1. What you are testing
 
@@ -293,7 +293,7 @@ All accounts are synthetic and the same as in Lab 6. **The password (same for al
 | 9 | In the address bar, change the query to `?status=approved` (lower case) and open it. | An error message beginning "Status must be one of:"; no table. |
 | 10 | Sign out; sign in as the reviewer from step 1; open **Review queue**. | The filter bar has Category, From, To, but **no** Status. |
 | 11 | Category `Supplies`; **Apply**. | Only Supplies rows; `UAT-<team>-11 Paper` is listed. Category `Travel` (or any category with no rows in your queue) shows "No requests match these filters." |
-| 12 | Change the address to `<URL>/reviews?status=SUBMITTED`. | The message "The review queue cannot be filtered by status"; no table. |
+| 12 | Change the address to `<URL>/reviews?status=SUBMITTED`. | **(v3.1)** The normal Review queue, the same as without the parameter, and no error. The page has no Status filter and does not send `status` to the API. (The API itself refuses `status` on the queue; that is tested at API level, T-08-09, and cannot be reached from the page.) |
 
 ### UAT-12 — My decisions summary
 
