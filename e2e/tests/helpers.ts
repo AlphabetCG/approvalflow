@@ -14,14 +14,31 @@ export async function signOut(page: Page): Promise<void> {
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
 }
 
-// Submits a request through the form and returns the assigned reviewer's email
-// (round-robin, D-01), read from the confirmation.
-export async function submitRequest(page: Page, title: string): Promise<string> {
+export interface RequestInput {
+  category?: string;
+  amount?: string;
+  description?: string;
+}
+
+async function fillRequestForm(page: Page, title: string, input: RequestInput): Promise<void> {
   await page.getByRole("link", { name: "New request" }).click();
   await page.getByLabel("Title").fill(title);
-  await page.getByLabel("Category").selectOption("TRAVEL");
-  await page.getByLabel("Amount (THB)").fill("1250.50");
-  await page.getByLabel("Description").fill("E2E: train tickets to the partner office.");
+  await page.getByLabel("Category").selectOption(input.category ?? "TRAVEL");
+  await page.getByLabel("Amount (THB)").fill(input.amount ?? "1250.50");
+  await page.getByLabel("Description").fill(input.description ?? "E2E: train tickets to the partner office.");
+}
+
+// Saves a draft through the form (F-05) and waits for its detail page.
+export async function saveDraft(page: Page, title: string, input: RequestInput = {}): Promise<void> {
+  await fillRequestForm(page, title, input);
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByRole("status")).toContainText("Draft saved.");
+}
+
+// Submits a request through the form and returns the assigned reviewer's email
+// (round-robin, D-01), read from the confirmation.
+export async function submitRequest(page: Page, title: string, input: RequestInput = {}): Promise<string> {
+  await fillRequestForm(page, title, input);
   await page.getByRole("button", { name: "Submit request" }).click();
 
   const confirmation = page.getByRole("status").filter({ hasText: "Request submitted" });

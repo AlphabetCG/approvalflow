@@ -88,6 +88,9 @@ Requirement → feature → sprint → acceptance criterion → planned test →
 | FR-12, NFR-03 | F-09 | 3 | AC-09-2, AC-09-3, AC-09-4 | T-09-03, T-09-04, T-09-05 | `server/tests/summary.int.test.ts` (own decisions, Bangkok days, 400) | FAIL on `6bdc53f` (RED); PASS on `212a6a0` (API + DB) | 212a6a0 |
 | FR-12, NFR-01 | F-09 | 3 | AC-09-5 | T-09-06 | `server/tests/summary.int.test.ts` (401 / 403) | FAIL on `6bdc53f` (RED, 404 unknown route); PASS on `212a6a0` (API + DB) | 212a6a0 |
 | FR-12 | F-09 | 3 | AC-09-8 | T-09-08..T-09-11 | `client/src/reviews/DecisionSummaryPage.test.tsx`, `client/src/App.test.tsx` (My decisions link) | 5 FAIL on `6bdc53f` (RED); PASS on `212a6a0` (component) | 212a6a0 |
+| FR-10, BR-01, BR-08 | F-07 | 3 (#74) | AC-07-2, AC-07-3, AC-07-4, AC-07-5, AC-07-8, AC-07-9 | E2E-07 | `e2e/tests/sprint3.spec.ts` (two-stage journey) | PASS on `2f5f28d` (CI 49108889679, E2E 9/9); a guard on existing behavior, added after v0.5.0, in v1.0.0 | 2f5f28d |
+| FR-11, NFR-03 | F-08 | 3 (#74) | AC-08-1, AC-08-2, AC-08-3 (one Bangkok day), AC-08-7, AC-08-8, AC-08-10 | E2E-08 | `e2e/tests/sprint3.spec.ts` (filter journey) | PASS on `2f5f28d` (CI 49108889679, E2E 9/9); guard, in v1.0.0 | 2f5f28d |
+| FR-12, NFR-03 | F-09 | 3 (#74) | AC-09-1, AC-09-5, AC-09-6, AC-09-8 | E2E-09 | `e2e/tests/sprint3.spec.ts` (My decisions journey) | PASS on `2f5f28d` (CI 49108889679, E2E 9/9); guard, in v1.0.0 | 2f5f28d |
 | NFR-04 | – (platform) | 1 (Lab 5) | – | Lab 5 C-05; release persistence check | `docs/labs/lab-05/deployment.md` (C-05: data kept after a new revision); Deliverable 2 release check (a request created before the v0.4.0 deploy is still readable after it) | PASS (Lab 5, manual); v0.4.0 check recorded in the Deliverable 2 report | – |
 
 Do not mark a row PASS until the test has run on the stated commit.
