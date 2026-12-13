@@ -1,0 +1,17 @@
+CI run 49108889679 (ci-docker.yml, pull_request #90) on 2f5f28d, test/74-e2e-07-09: success
+https://github.com/AlphabetCG/approvalflow/actions/runs/49108889679
+
+[Server — install, typecheck, test (unit + API/DB), build]   Test Files  21 passed (21)
+[Server — install, typecheck, test (unit + API/DB), build]        Tests  297 passed (297)
+[Client — install, test, build]   Test Files  13 passed (13)
+[Client — install, test, build]        Tests  87 passed (87)
+[E2E — Sprint 1 journeys (Playwright, Chromium)]    ✓  1 [chromium] › tests/sprint1.spec.ts:7:1 › E2E-01: requester submits, the assigned reviewer approves, the requester sees it (2.1s)
+[E2E — Sprint 1 journeys (Playwright, Chromium)]    ✓  2 [chromium] › tests/sprint1.spec.ts:37:1 › E2E-02: a short reject reason is refused, a valid one rejects the request (2.1s)
+[E2E — Sprint 1 journeys (Playwright, Chromium)]    ✓  3 [chromium] › tests/sprint1.spec.ts:65:1 › E2E-03: a requester cannot use the review queue or open someone else's request (901ms)
+[E2E — Sprint 1 journeys (Playwright, Chromium)]    ✓  4 [chromium] › tests/sprint1.spec.ts:85:1 › E2E-04: signing out ends the session, also after a reload (610ms)
+[E2E — Sprint 1 journeys (Playwright, Chromium)]    ✓  5 [chromium] › tests/sprint2.spec.ts:8:1 › E2E-05: save a draft, edit it, nobody else sees it, submit it to a reviewer (2.4s)
+[E2E — Sprint 1 journeys (Playwright, Chromium)]    ✓  6 [chromium] › tests/sprint2.spec.ts:63:1 › E2E-06: a short return reason is refused, the requester edits and resubmits, the same reviewer approves (3.0s)
+[E2E — Sprint 1 journeys (Playwright, Chromium)]    ✓  7 [chromium] › tests/sprint3.spec.ts:29:1 › E2E-07: above 50,000 THB two reviewers approve, each with a comment; the stage-1 reviewer cannot approve again (2.2s)
+[E2E — Sprint 1 journeys (Playwright, Chromium)]    ✓  8 [chromium] › tests/sprint3.spec.ts:101:1 › E2E-08: filter My requests by status, category and Bangkok day; a bad range is refused; the queue filters by category (2.2s)
+[E2E — Sprint 1 journeys (Playwright, Chromium)]    ✓  9 [chromium] › tests/sprint3.spec.ts:182:1 › E2E-09: My decisions counts the reviewer's own approve and reject with the approved amount; requesters get no access (2.8s)
+[E2E — Sprint 1 journeys (Playwright, Chromium)]    9 passed (25.9s)
