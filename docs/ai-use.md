@@ -2,7 +2,7 @@
 
 | Date | Tool | Task assisted | Checked by |
 |---|---|---|---|
-| 2026-11-04 | Claude Code | Repository scaffold (server/client skeleton, health/ready endpoints, doc templates) and draft SRS/SDS proposal | _team to fill: direct commit `f0c8fdf`, no PR_ |
+| 2026-11-04 | Claude Code | Repository scaffold (server/client skeleton, health/ready endpoints, doc templates) and draft SRS/SDS proposal | Naphat (direct commit `f0c8fdf`, no PR review) |
 | 2026-11-06 | Claude Code | F-02 contract draft, validation and reviewer-assignment logic with unit tests | Naphat (PR #10) |
 | 2026-11-11 | Claude Code | F-01 contract draft, server auth (sessions, middleware, seed), client login/logout, tests | Nantakorn (PR #11 review comments; fixes in #13) |
 | 2026-11-11 | Claude Code | F-02 migration, POST /api/requests, sample-request seed, New request form, tests | Naphat (PR #12) |
@@ -30,5 +30,5 @@
 | 2026-12-03 – 12-10 | Claude Code | #71 UI polish, #73 Bangkok dates (D-43), #72 limits from the server (D-44), RED/GREEN and review fixes | Nantakorn (PRs #81, #82, #83) |
 | 2026-12-10 – 12-13 | Claude Code | Release notes and checks for v0.5.0 and v1.0.0, record of the final UAT results | Nantakorn (PRs #85, #88, #89, #91) |
 | 2026-12-11 – 12-13 | Claude Code | Final UAT handoff v3/v3.1 (cases UAT-01..12; UAT-11 step 12 corrected after AF-F01) | Naphat (PR #86) |
-| 2026-12-12 – 12-13 | Claude Code | Final report draft and demo video script | _team to fill: no PR_ |
+| 2026-12-12 – 12-13 | Claude Code | Final report draft and demo video script | Naphat and Nantakorn (each read the whole report and script; no PR) |
 | 2026-12-13 | Claude Code | E2E-07..09 (two-stage approval, filters, My decisions), test helpers, CI evidence and traceability rows (#74) | Naphat (PR #90) |
